@@ -1,54 +1,36 @@
 name: Release
 
-# Pushing a vX.Y.Z tag builds the zip and publishes it as a GitHub Release.
-# It requires a green Build run on the tagged commit, so it doesn't repeat
-# the inspections and page tests.
+# Pushing a vX.Y.Z tag runs the full Build, then publishes its zip as a GitHub Release.
 on:
   push:
     tags: ['v*']
 
-permissions:
-  contents: write
-  actions: read
-
 jobs:
+  build:
+    uses: ./.github/workflows/build.yml
+    with:
+      release: true
+
   release:
-    # package.ps1 is Windows PowerShell with backslash paths.
-    runs-on: windows-latest
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
-      # If the tag was pushed before that run finished, re-run this job once it's green.
-      - name: Require a green Build run on this commit
-        shell: pwsh
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          $runs = gh api "repos/$env:GITHUB_REPOSITORY/actions/workflows/build.yml/runs?head_sha=$env:GITHUB_SHA&status=success" --jq .total_count
-          if ($LASTEXITCODE -ne 0) { throw 'Could not query Build runs' }
-          if ([int]$runs -eq 0) { throw "No successful Build run for $env:GITHUB_SHA. Wait for it to pass, then re-run this job." }
-
       - uses: actions/checkout@v7
-
-      - uses: actions/setup-dotnet@v6
-        with:
-          dotnet-version: 8.0.x
 
       # The tag must name the version package.ps1 reads from HostPlugin.cs.
       - name: Check tag matches plugin version
-        shell: pwsh
         run: |
-          $src = Get-Content Host/HostPlugin.cs -Raw
-          if ($src -notmatch 'BepInPlugin\(Guid,\s*"[^"]+",\s*"([^"]+)"\)') { throw 'Version not found in HostPlugin.cs' }
-          if ("v$($Matches[1])" -ne $env:GITHUB_REF_NAME) { throw "Tag $env:GITHUB_REF_NAME doesn't match plugin version $($Matches[1])" }
+          version=$(grep -oP 'BepInPlugin\(Guid,\s*"[^"]+",\s*"\K[^"]+' Host/HostPlugin.cs)
+          [ "v$version" = "$GITHUB_REF_NAME" ] || { echo "Tag $GITHUB_REF_NAME doesn't match plugin version $version"; exit 1; }
 
-      - name: Package
-        shell: powershell
-        run: .\package.ps1
-
-      - name: Unit tests
-        run: dotnet test Tests -c Release --nologo
+      - uses: actions/download-artifact@v4
+        with:
+          name: zip
+          path: dist
 
       - name: Publish release
-        shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create $env:GITHUB_REF_NAME (Get-Item dist/*.zip).FullName --verify-tag --title $env:GITHUB_REF_NAME --generate-notes
+        run: gh release create "$GITHUB_REF_NAME" dist/*.zip --verify-tag --title "$GITHUB_REF_NAME" --generate-notes
