@@ -86,7 +86,7 @@ To release, tag the commit `vX.Y.Z` and push the tag.
 `[BepInPlugin]` uses `BuildInfo.Version`, which Host.csproj generates into `obj\` with Major.Minor.Patch only,
 because BepInEx parses it as `System.Version`. package.ps1 names the zip from the DLL's full (informational) version.
 One zip serves Thunderstore, Nexus/Vortex and manual installs. It uses Thunderstore's layout:
-`manifest.json` (written by package.ps1), `icon.png` (256x256, from the repo root), `README.md` and `LICENSE` at the root,
+`manifest.json` (written by package.ps1), `icon.png` (256x256, copied from `web/icon.png`, which is also the page's favicon), `README.md` and `LICENSE` at the root,
 and the mod under `plugins/AchievementTracker/`. Entry names use forward slashes. That's why
 package.ps1 uses `ZipFile` instead of `Compress-Archive`.
 The manifest's `dependencies` pins a BepInExPack_Valheim version; bump it when a new pack is needed.

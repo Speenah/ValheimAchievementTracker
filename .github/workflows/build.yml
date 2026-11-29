@@ -40,7 +40,7 @@ jobs:
           $archive = [System.IO.Compression.ZipFile]::OpenRead($zip.FullName)
           try { $names = $archive.Entries.FullName } finally { $archive.Dispose() }
           $expected = 'manifest.json', 'icon.png', 'README.md', 'plugins/AchievementTracker/AchievementTracker.dll',
-            'plugins/AchievementTracker/AchievementTracker.Module.bin', 'plugins/AchievementTracker/web/index.html'
+            'plugins/AchievementTracker/AchievementTracker.Module.bin', 'plugins/AchievementTracker/web/index.html', 'plugins/AchievementTracker/web/icon.png'
           $missing = $expected | Where-Object { $names -notcontains $_ }
           if ($missing) { throw "Missing from $($zip.Name): $($missing -join ', ')" }
 

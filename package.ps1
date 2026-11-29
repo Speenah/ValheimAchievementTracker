@@ -26,7 +26,9 @@ New-Item -ItemType Directory -Force $plugin | Out-Null
 Copy-Item (Join-Path $root 'Host\bin\Release\AchievementTracker.dll') $plugin
 Copy-Item (Join-Path $root 'Module\bin\Release\AchievementTracker.Module.dll') (Join-Path $plugin 'AchievementTracker.Module.bin')
 Copy-Item (Join-Path $root 'web') (Join-Path $plugin 'web') -Recurse
-foreach ($file in 'README.md', 'LICENSE', 'icon.png') { Copy-Item (Join-Path $root $file) $stage }
+foreach ($file in 'README.md', 'LICENSE') { Copy-Item (Join-Path $root $file) $stage }
+# One icon for the store page and the browser tab (index.html links it).
+Copy-Item (Join-Path $root 'web\icon.png') $stage
 
 # Thunderstore's manifest. name: letters, digits and '_' only. version_number: Major.Minor.Patch, which a
 # pre-release build (1.0.1-alpha.0.2) isn't; Thunderstore only gets tagged builds, so that's fine.
