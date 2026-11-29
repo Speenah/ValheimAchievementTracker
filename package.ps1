@@ -8,14 +8,13 @@
 $ErrorActionPreference = 'Stop'
 $root = $PSScriptRoot
 
-$src = Get-Content (Join-Path $root 'Host\HostPlugin.cs') -Raw
-if ($src -notmatch 'BepInPlugin\(Guid,\s*"[^"]+",\s*"([^"]+)"\)') { throw 'Version not found in HostPlugin.cs' }
-$version = $Matches[1]
-
 foreach ($proj in 'Host', 'Module') {
     dotnet build (Join-Path $root $proj) -c Release --nologo -v q
     if ($LASTEXITCODE -ne 0) { throw "$proj build failed" }
 }
+
+# The version MinVer gave the build (from the git tag), without the '+<commit>' the SDK appends.
+$version = (Get-Item (Join-Path $root 'Host\bin\Release\AchievementTracker.dll')).VersionInfo.ProductVersion.Split('+')[0]
 
 $stage = Join-Path $root 'dist\stage'
 $out = Join-Path $stage 'AchievementTracker'

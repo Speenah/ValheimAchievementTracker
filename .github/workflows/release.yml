@@ -1,6 +1,7 @@
 name: Release
 
 # Pushing a vX.Y.Z tag runs the full Build, then publishes its zip as a GitHub Release.
+# The build takes its version from that tag (MinVer), so the tag is the only place a version is set.
 on:
   push:
     tags: ['v*']
@@ -17,14 +18,6 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v7
-
-      # The tag must name the version package.ps1 reads from HostPlugin.cs.
-      - name: Check tag matches plugin version
-        run: |
-          version=$(grep -oP 'BepInPlugin\(Guid,\s*"[^"]+",\s*"\K[^"]+' Host/HostPlugin.cs)
-          [ "v$version" = "$GITHUB_REF_NAME" ] || { echo "Tag $GITHUB_REF_NAME doesn't match plugin version $version"; exit 1; }
-
       - uses: actions/download-artifact@v4
         with:
           name: zip
@@ -33,4 +26,6 @@ jobs:
       - name: Publish release
         env:
           GH_TOKEN: ${{ github.token }}
+          # No checkout, so gh needs the repo named.
+          GH_REPO: ${{ github.repository }}
         run: gh release create "$GITHUB_REF_NAME" dist/*.zip --verify-tag --title "$GITHUB_REF_NAME" --generate-notes

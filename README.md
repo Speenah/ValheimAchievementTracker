@@ -54,7 +54,7 @@ These are also editable with Configuration Manager mod.
 
 ### Building from source
 
-Needs the .NET SDK (8 or later).
+Needs the .NET SDK (8 or later) and a git clone with its tags, since the version comes from the latest `vX.Y.Z` tag.
 No game install is needed: the build compiles against NuGet reference packages.
 
 ```powershell
