@@ -1,9 +1,17 @@
 name: Build
 
 on:
+  # Branches only: a tag push runs release.yml instead.
   push:
+    branches: ['**']
   pull_request:
   workflow_dispatch:
+  # release.yml calls this with is_release: true to keep the zip.
+  workflow_call:
+    inputs:
+      is_release:
+        type: boolean
+        default: false
 
 jobs:
   build:
@@ -44,3 +52,11 @@ jobs:
       # Finds Tests/web/*.test.js; the tests load web/app.js unchanged in a VM.
       - name: Page unit tests
         run: node --test
+
+      - name: Upload zip
+        if: inputs.is_release
+        uses: actions/upload-artifact@v4
+        with:
+          name: zip
+          path: dist/*.zip
+          retention-days: 1
