@@ -1,4 +1,4 @@
-# Achievement Tracker
+# Valheim Achievement Tracker
 
 A live web page for Valheim achievements.
 It shows what's done, what's left, and how to get each requirement.
