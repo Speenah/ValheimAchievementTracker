@@ -16,7 +16,7 @@ Client-side only.
 
 ## Use
 
-Join a world, then open http://localhost:8787/ in a browser.
+Join a world, then open http://localhost:8787 in a browser.
 The page updates every second while you play.
 
 Your pins, hidden achievements and filters are saved in the browser.
@@ -49,7 +49,3 @@ If one isn't counted, the page can show materials as missing when the game would
 - `RefreshSeconds` (default 1): how often the game data snapshot is rebuilt.
 
 These are also editable with Configuration Manager mod.
-
-## Contributing
-
-Build and test instructions are in [CONTRIBUTING.md](https://github.com/Speenah/ValheimAchievementTracker/blob/main/CONTRIBUTING.md).
