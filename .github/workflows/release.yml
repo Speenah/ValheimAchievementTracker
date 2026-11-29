@@ -1,19 +1,31 @@
 name: Release
 
 # Pushing a vX.Y.Z tag builds the zip and publishes it as a GitHub Release.
-# Inspections and page tests already ran on the tagged commit's branch push.
+# It requires a green Build run on the tagged commit, so it doesn't repeat
+# the inspections and page tests.
 on:
   push:
     tags: ['v*']
 
 permissions:
   contents: write
+  actions: read
 
 jobs:
   release:
     # package.ps1 is Windows PowerShell with backslash paths.
     runs-on: windows-latest
     steps:
+      # If the tag was pushed before that run finished, re-run this job once it's green.
+      - name: Require a green Build run on this commit
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $runs = gh api "repos/$env:GITHUB_REPOSITORY/actions/workflows/build.yml/runs?head_sha=$env:GITHUB_SHA&status=success" --jq .total_count
+          if ($LASTEXITCODE -ne 0) { throw 'Could not query Build runs' }
+          if ([int]$runs -eq 0) { throw "No successful Build run for $env:GITHUB_SHA. Wait for it to pass, then re-run this job." }
+
       - uses: actions/checkout@v7
 
       - uses: actions/setup-dotnet@v6
