@@ -47,7 +47,7 @@ and Module has Newtonsoft.Json 13.0.2 (the game's copy in `valheim_Data\Managed`
 and `Digitalroot.Valheim.Common.References` (stripped, publicized game assemblies; its release notes name the game version). After a game update, bump that package and
 UnityEngine.Modules (match "Running under Unity v..." in the log).
 
-CI (`.github/workflows/build.yml`) runs `package.ps1`, the unit tests, ReSharper inspections (failing on any warning)
+CI (`.github/workflows/build.yml`) runs `package.ps1`, a check of the zip layout, the unit tests, ReSharper inspections (failing on any warning)
 and a syntax check of `web/app.js` on every branch push and PR.
 It runs on Windows only. A Linux job was tried and dropped: `dotnet test` no longer runs net48 tests under Mono,
 and with xunit's console runner 7 HttpTests cases failed on Windows-style paths.
@@ -73,7 +73,7 @@ Every change is installed from the `dist` zip, so the packaged artifact is what 
 Don't add copy-to-plugins build steps.
 
 Mod managers usually can't deploy while the game is running.
-You may install the zip by hand instead: extract it and copy the changed files into `BepInEx\plugins\AchievementTracker\`.
+You may install the zip by hand instead: extract it and copy the changed files from `plugins\AchievementTracker\` into the installed mod folder.
 Do it only in a way that a later reinstall through the mod manager overwrites completely.
 The module and page hot-reload; the host DLL needs a game restart.
 Mod managers that deploy with hard links (Vortex does) share those files with their staging folder,
@@ -85,8 +85,11 @@ The tagged commit builds as X.Y.Z, and N commits after it as X.Y.(Z+1)-alpha.0.N
 To release, tag the commit `vX.Y.Z` and push the tag.
 `[BepInPlugin]` uses `BuildInfo.Version`, which Host.csproj generates into `obj\` with Major.Minor.Patch only,
 because BepInEx parses it as `System.Version`. package.ps1 names the zip from the DLL's full (informational) version.
-The zip layout is a single `AchievementTracker/` folder with forward-slash entry names. That's why
+One zip serves Thunderstore, Nexus/Vortex and manual installs. It uses Thunderstore's layout:
+`manifest.json` (written by package.ps1), `icon.png` (256x256, from the repo root), `README.md` and `LICENSE` at the root,
+and the mod under `plugins/AchievementTracker/`. Entry names use forward slashes. That's why
 package.ps1 uses `ZipFile` instead of `Compress-Archive`.
+The manifest's `dependencies` pins a BepInExPack_Valheim version; bump it when a new pack is needed.
 
 ## Architecture: three layers, ordered by how often they need a game restart
 

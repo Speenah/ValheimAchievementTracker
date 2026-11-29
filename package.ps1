@@ -1,9 +1,11 @@
-# Builds a Vortex/manual-install zip: dist\AchievementTracker-<version>.zip
-# Layout (matches what Vortex deploys into BepInEx\plugins):
-#   AchievementTracker\AchievementTracker.dll
-#   AchievementTracker\AchievementTracker.Module.bin
-#   AchievementTracker\web\...
-#   AchievementTracker\README.md, LICENSE
+# Builds one zip for Thunderstore (r2modman), Nexus (Vortex) and manual install: dist\AchievementTracker-<version>.zip
+# Layout (Thunderstore's package format):
+#   manifest.json, icon.png, README.md, LICENSE
+#   plugins\AchievementTracker\AchievementTracker.dll
+#   plugins\AchievementTracker\AchievementTracker.Module.bin
+#   plugins\AchievementTracker\web\...
+# Mod managers copy plugins\ into BepInEx\plugins\ (r2modman under a <team>-AchievementTracker folder).
+# The host finds the module and web\ next to its DLL, so the extra folder level doesn't matter.
 # Builds into bin\Release only; nothing is copied into the game folder.
 $ErrorActionPreference = 'Stop'
 $root = $PSScriptRoot
@@ -17,15 +19,28 @@ foreach ($proj in 'Host', 'Module') {
 $version = (Get-Item (Join-Path $root 'Host\bin\Release\AchievementTracker.dll')).VersionInfo.ProductVersion.Split('+')[0]
 
 $stage = Join-Path $root 'dist\stage'
-$out = Join-Path $stage 'AchievementTracker'
+$plugin = Join-Path $stage 'plugins\AchievementTracker'
 if (Test-Path $stage) { Remove-Item $stage -Recurse -Force }
-New-Item -ItemType Directory -Force $out | Out-Null
+New-Item -ItemType Directory -Force $plugin | Out-Null
 
-Copy-Item (Join-Path $root 'Host\bin\Release\AchievementTracker.dll') $out
-Copy-Item (Join-Path $root 'Module\bin\Release\AchievementTracker.Module.dll') (Join-Path $out 'AchievementTracker.Module.bin')
-Copy-Item (Join-Path $root 'web') (Join-Path $out 'web') -Recurse
-Copy-Item (Join-Path $root 'README.md') $out
-Copy-Item (Join-Path $root 'LICENSE') $out
+Copy-Item (Join-Path $root 'Host\bin\Release\AchievementTracker.dll') $plugin
+Copy-Item (Join-Path $root 'Module\bin\Release\AchievementTracker.Module.dll') (Join-Path $plugin 'AchievementTracker.Module.bin')
+Copy-Item (Join-Path $root 'web') (Join-Path $plugin 'web') -Recurse
+foreach ($file in 'README.md', 'LICENSE', 'icon.png') { Copy-Item (Join-Path $root $file) $stage }
+
+# Thunderstore's manifest. name: letters, digits and '_' only. version_number: Major.Minor.Patch, which a
+# pre-release build (1.0.1-alpha.0.2) isn't; Thunderstore only gets tagged builds, so that's fine.
+$manifest = [ordered]@{
+    name = 'AchievementTracker'
+    version_number = $version
+    website_url = 'https://github.com/Speenah/ValheimAchievementTracker'
+    description = "A live achievement tracker in your browser: what's done, what's left, and how to get each requirement, with craftability for every recipe and piece."
+    dependencies = @('denikson-BepInExPack_Valheim-5.4.2360')
+}
+if ($manifest.description.Length -gt 250) { throw 'manifest description is over 250 characters' }
+# UTF-8 without a BOM: Thunderstore rejects a BOM, and Set-Content in Windows PowerShell 5.1 writes one.
+$json = (ConvertTo-Json -InputObject $manifest).Replace("`r`n", "`n") + "`n"
+[System.IO.File]::WriteAllText((Join-Path $stage 'manifest.json'), $json, (New-Object System.Text.UTF8Encoding $false))
 
 $zip = Join-Path $root "dist\AchievementTracker-$version.zip"
 if (Test-Path $zip) { Remove-Item $zip -Force }
@@ -33,8 +48,8 @@ if (Test-Path $zip) { Remove-Item $zip -Force }
 Add-Type -AssemblyName System.IO.Compression, System.IO.Compression.FileSystem
 $archive = [System.IO.Compression.ZipFile]::Open($zip, 'Create')
 try {
-    Get-ChildItem $out -Recurse -File | ForEach-Object {
-        $entry = 'AchievementTracker/' + $_.FullName.Substring($out.Length + 1).Replace('\', '/')
+    Get-ChildItem $stage -Recurse -File | ForEach-Object {
+        $entry = $_.FullName.Substring($stage.Length + 1).Replace('\', '/')
         [System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($archive, $_.FullName, $entry, 'Optimal') | Out-Null
     }
 } finally { $archive.Dispose() }
