@@ -19,6 +19,9 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          # Full history and tags: MinVer reads the version from the latest v* tag.
+          fetch-depth: 0
 
       - uses: actions/setup-dotnet@v6
         with:

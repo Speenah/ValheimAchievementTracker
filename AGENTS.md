@@ -53,8 +53,7 @@ It runs on Windows only. A Linux job was tried and dropped: `dotnet test` no lon
 and with xunit's console runner 7 HttpTests cases failed on Windows-style paths.
 It doesn't run on tags.
 Releases come from `.github/workflows/release.yml`: pushing a `vX.Y.Z` tag runs build.yml as a reusable workflow,
-which keeps the zip only then, and a second job checks the tag matches the `BepInPlugin` version
-and publishes a GitHub Release with that zip.
+which keeps the zip only then, and a second job publishes a GitHub Release with that zip.
 Dependabot opens a PR when the Valheim reference package updates, so a game update that breaks
 compilation shows up as a failing build.
 A green build doesn't prove the mod works on the new game version: check it in game too.
@@ -81,7 +80,11 @@ Mod managers that deploy with hard links (Vortex does) share those files with th
 so delete a file before copying its replacement in, or the copy also rewrites the staged one.
 
 When a change touches `web/`, tell the user that open browser tabs need a reload (F5) to pick it up.
-Bump the version in `Host/HostPlugin.cs` (`BepInPlugin` attribute) for a release, since package.ps1 reads it.
+The version comes only from git tags, through MinVer (`Directory.Build.props`): never write a version into the code.
+The tagged commit builds as X.Y.Z, and N commits after it as X.Y.(Z+1)-alpha.0.N; with no tags, or no git, it's 0.0.0-alpha.0.
+To release, tag the commit `vX.Y.Z` and push the tag.
+`[BepInPlugin]` uses `BuildInfo.Version`, which Host.csproj generates into `obj\` with Major.Minor.Patch only,
+because BepInEx parses it as `System.Version`. package.ps1 names the zip from the DLL's full (informational) version.
 The zip layout is a single `AchievementTracker/` folder with forward-slash entry names. That's why
 package.ps1 uses `ZipFile` instead of `Compress-Archive`.
 

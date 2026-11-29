@@ -13,7 +13,7 @@ using UnityEngine;
 
 namespace AchievementTracker
 {
-    [BepInPlugin(Guid, "Achievement Tracker", "1.0.0")]
+    [BepInPlugin(Guid, "Achievement Tracker", BuildInfo.Version)]
     public class HostPlugin : BaseUnityPlugin
     {
         public const string Guid = "speenah.achievementtracker";
