@@ -6,10 +6,10 @@ on:
     branches: ['**']
   pull_request:
   workflow_dispatch:
-  # release.yml calls this with release: true to keep the zip.
+  # release.yml calls this with is_release: true to keep the zip.
   workflow_call:
     inputs:
-      release:
+      is_release:
         type: boolean
         default: false
 
@@ -53,8 +53,8 @@ jobs:
       - name: Page unit tests
         run: node --test
 
-      - name: Keep zip for the release job
-        if: inputs.release
+      - name: Upload zip
+        if: inputs.is_release
         uses: actions/upload-artifact@v4
         with:
           name: zip

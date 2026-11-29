@@ -9,7 +9,7 @@ jobs:
   build:
     uses: ./.github/workflows/build.yml
     with:
-      release: true
+      is_release: true
 
   release:
     needs: build
