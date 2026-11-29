@@ -1,9 +1,10 @@
 name: Build
 
 on:
-  # Branches only: a tag push runs release.yml instead.
+  # main only: other branches build through their PR, so a PR commit builds once.
+  # Tag pushes run release.yml instead.
   push:
-    branches: ['**']
+    branches: [main]
   pull_request:
   workflow_dispatch:
   # release.yml calls this with is_release: true to keep the zip.
