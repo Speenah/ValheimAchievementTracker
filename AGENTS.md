@@ -3,7 +3,8 @@
 This file provides guidance to AI coding agents working with code in this repository.
 
 A client-side BepInEx plugin for Valheim that serves a live achievement-tracker web page on
-`http://localhost:8787/`. README.md is the player-facing readme; it also ships in the zip.
+`http://localhost:8787/`. README.md is the player-facing readme; it also ships in the zip and becomes the
+Thunderstore page, so keep developer docs in CONTRIBUTING.md (not shipped).
 
 ## Commands
 
