@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>AchievementTracker.Module</AssemblyName>
+    <RootNamespace>AchievementTracker</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Stripped reference assemblies for the game version in its release notes. Compile-only. -->
+    <PackageReference Include="Digitalroot.Valheim.Common.References" Version="1.0.22" PrivateAssets="all" />
+    <!-- The game ships Newtonsoft.Json 13 in valheim_Data\Managed and loads it itself. Compile-only. -->
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.2" ExcludeAssets="runtime" PrivateAssets="all" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="AchievementTracker.Tests" />
+  </ItemGroup>
+  <!-- No install step: install from the dist zip made by package.ps1. -->
+</Project>

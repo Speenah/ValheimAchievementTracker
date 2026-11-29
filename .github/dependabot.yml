@@ -1,0 +1,19 @@
+# A new Digitalroot.Valheim.Common.References release means a new game version.
+# Dependabot opens a PR for it, and the Build workflow shows whether the mod still compiles.
+version: 2
+registries:
+  bepinex:
+    type: nuget-feed
+    url: https://nuget.bepinex.dev/v3/index.json
+updates:
+  - package-ecosystem: nuget
+    directory: /
+    registries: "*"
+    schedule:
+      interval: daily
+    allow:
+      - dependency-name: Digitalroot.Valheim.Common.References
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly

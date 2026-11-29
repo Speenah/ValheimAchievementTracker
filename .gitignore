@@ -1,0 +1,21 @@
+# Build output
+bin/
+obj/
+dist/
+
+# Editors and IDEs
+.vs/
+.vscode/
+.idea/
+*.user
+*.swp
+*~
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# AI coding agents
+AGENTS.local.md
+CLAUDE.local.md

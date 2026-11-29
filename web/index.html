@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Achievement Tracker</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <span class="dot" id="live" title="Connection"></span>
+    <h1>Achievement Tracker</h1>
+  </div>
+  <div class="who" id="who">Connecting…</div>
+  <div class="summary" id="summary"></div>
+</header>
+<div class="banner" id="banner" hidden></div>
+<main class="layout">
+  <aside class="list-pane">
+    <div class="controls">
+      <div class="seg" id="listMode">
+        <button data-mode="ach">By achievement</button>
+        <button data-mode="biome">By biome</button>
+      </div>
+      <input id="search" type="search" placeholder="Search achievements or items…" autocomplete="off">
+      <div class="seg" id="filter">
+        <button data-f="todo" class="on">To do</button>
+        <button data-f="pinned">Pinned</button>
+        <button data-f="done">Done</button>
+        <button data-f="all">All</button>
+        <button data-f="hidden" title="Achievements you hid">Hidden</button>
+      </div>
+    </div>
+    <ul class="ach-list" id="achList"></ul>
+  </aside>
+  <section class="detail-pane" id="detail">
+    <div class="empty">Pick an achievement on the left.</div>
+  </section>
+  <aside class="side-pane">
+    <div class="card">
+      <h2>Nearby stations</h2>
+      <div id="stations" class="stations"><div class="muted">Nothing within 30 m.</div></div>
+    </div>
+    <div class="card">
+      <h2>Recent progress</h2>
+      <ul id="feed" class="feed"><li class="muted">Progress you make in game shows up here.</li></ul>
+    </div>
+  </aside>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

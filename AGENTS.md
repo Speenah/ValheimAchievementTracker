@@ -1,0 +1,176 @@
+# AGENTS.md
+
+This file provides guidance to AI coding agents working with code in this repository.
+
+A client-side BepInEx plugin for Valheim that serves a live achievement-tracker web page on
+`http://localhost:8787/`. README.md is the player-facing readme; it also ships in the zip.
+
+## Commands
+
+```powershell
+.\package.ps1                      # builds Host + Module (Release) -> dist\AchievementTracker-<version>.zip
+dotnet build Module -c Release     # compile check only; output stays in Module\bin\Release
+dotnet build Host -c Release
+dotnet test Tests -c Release       # unit tests (xUnit, net48)
+node --test                        # page unit tests (Tests/web/*.test.js, Node's built-in runner)
+dotnet tool restore                # once: installs jb from .config/dotnet-tools.json
+dotnet jb inspectcode AchievementTracker.sln -o=<scratch>\inspect.sarif -e=WARNING --no-swea
+                                   # ReSharper inspections, the same ones Rider shows (SARIF output)
+```
+
+The C# linter is ReSharper, with its default settings.
+`AchievementTracker.sln.DotSettings` (Rider's "Solution team-shared" layer) pins the few style rules that matter here:
+explicit `private` and `internal`, and `var` everywhere. Pinning them means a JetBrains default change can't quietly change them.
+Rider shows the same inspections, and `jb inspectcode` runs them on the command line, on Windows and Linux.
+The repo is kept at zero warnings; hints and suggestions are fine to leave.
+Suppress a false positive with a scoped `// ReSharper disable <Id>` comment that says why.
+The jb version is pinned at 2026.2.x because 2026.3 needs the .NET 10 SDK.
+inspectcode exits 0 even when it finds something, so a script has to check its SARIF output.
+Page code has no linter.
+The unit tests run outside the game, and no game code can run there:
+the Valheim reference package holds reference assemblies only, so touching a game type fails to load.
+Logic worth testing takes plain inputs (records, strings, numbers), and a thin adapter in the module fills them from game objects.
+Fakes are fine when they let a test exercise real mod logic.
+A test that only checks a fake returns what it was given is not worth writing.
+Game enum values still compile into a test as constants, so a test can compare them with numbers the page hard-codes.
+The page tests load `web/app.js` unchanged into a Node VM with a stubbed DOM (`Tests/web/harness.js`),
+set `catalog` and `state` to small hand-made values, and call the page's functions.
+
+Verify a change against the running game too:
+open `http://localhost:8787/` in a browser and inspect `/api/state`, `/api/catalog` and `/api/host`.
+The game log is `BepInEx\LogOutput.log` in the game folder ("Loaded tracker module #N", "Catalog vN: ...").
+
+The builds need no game install: they compile against NuGet reference packages (`NuGet.config` adds
+BepInEx's feed). `Directory.Build.props` has BepInEx.BaseLib and UnityEngine.Modules, Host has Mono.Cecil 0.10.4
+(the version in `BepInEx\core`),
+and Module has Newtonsoft.Json 13.0.2 (the game's copy in `valheim_Data\Managed`)
+and `Digitalroot.Valheim.Common.References` (stripped, publicized game assemblies; its release notes name the game version). After a game update, bump that package and
+UnityEngine.Modules (match "Running under Unity v..." in the log).
+
+CI (`.github/workflows/build.yml`) runs `package.ps1`, the unit tests, ReSharper inspections (failing on any warning)
+and a syntax check of `web/app.js` on every push and PR.
+It runs on Windows only. A Linux job was tried and dropped: `dotnet test` no longer runs net48 tests under Mono,
+and with xunit's console runner 7 HttpTests cases failed on Windows-style paths.
+It keeps no zip; release builds are a separate step.
+Dependabot opens a PR when the Valheim reference package updates, so a game update that breaks
+compilation shows up as a failing build.
+A green build doesn't prove the mod works on the new game version: check it in game too.
+
+Endpoints: `/api/catalog`, `/api/state`, `/api/host` (module loaded, load count, last error), `/api/reload`
+(reload the module now) and `/api/rebuild` (force a catalog rebuild).
+The log line "Mod-added requirements: N (...)" shows the mod scan's result and time.
+
+Decompile game or mod types to check behavior with `ilspycmd -t <Type> <dll> -o <dir>`
+(`dotnet tool install -g ilspycmd`). `Localization` lives in assembly_guiutils.dll, not assembly_valheim.dll.
+Keep decompiled output outside the repo, and never commit decompiled game or mod code.
+
+## Install workflow
+
+Nothing builds into the game folder.
+Every change is installed from the `dist` zip, so the packaged artifact is what gets tested.
+Don't add copy-to-plugins build steps.
+
+Mod managers usually can't deploy while the game is running.
+You may install the zip by hand instead: extract it and copy the changed files into `BepInEx\plugins\AchievementTracker\`.
+Do it only in a way that a later reinstall through the mod manager overwrites completely.
+The module and page hot-reload; the host DLL needs a game restart.
+Mod managers that deploy with hard links (Vortex does) share those files with their staging folder,
+so delete a file before copying its replacement in, or the copy also rewrites the staged one.
+
+When a change touches `web/`, tell the user that open browser tabs need a reload (F5) to pick it up.
+Bump the version in `Host/HostPlugin.cs` (`BepInPlugin` attribute) for a release, since package.ps1 reads it.
+The zip layout is a single `AchievementTracker/` folder with forward-slash entry names. That's why
+package.ps1 uses `ZipFile` instead of `Compress-Archive`.
+
+## Architecture: three layers, ordered by how often they need a game restart
+
+1. **Host** (`Host/HostPlugin.cs`, assembly `AchievementTracker.dll`): the only BepInEx plugin.
+   - A minimal HTTP server on raw `TcpListener`s, on the two loopback addresses only.
+     There is no LAN mode: the page and API have no password, so they stay off the network.
+     It deliberately avoids `HttpListener`: under Mono, `HttpListener` rejected IPv4 clients sending
+     `Host: localhost` with "Invalid host".
+   - It serves `web\` from disk on every request.
+   - Request parsing and the path, Host and cross-site checks are in `Host/Http.cs`, which has no Unity types, so it has unit tests.
+   - It hot-loads the logic module. It polls the file's modified time every 2 s, renames the assembly with
+     Mono.Cecil so every load is unique, calls `Assembly.Load(bytes)`, and binds `Tick`, `Handle` and `Dispose`
+     by reflection.
+   - Changing the host needs a game restart, so keep it small and generic.
+2. **Module** (`Module/*.cs`, shipped as `AchievementTracker.Module.bin`): it's named `.bin` so the BepInEx
+   chainloader skips it. Hot-reloaded, so no restart.
+   - `Tick()` runs on the Unity main thread and does all game access.
+   - `Handle()` runs on the HTTP thread and may only return prebuilt JSON strings.
+   - Never add Harmony patches here: they stack up on every reload.
+   - Read private game members via reflection, naming them with `nameof(...)` so a game update that
+     renames one breaks the build.
+     The reference package is publicized, so the compiler won't stop direct access; don't rely on it.
+   - JSON is written by Newtonsoft.Json, which the game ships, through `Json.Write` (Json.cs: camelCase names,
+     floats to 3 decimals, NaN as 0).
+     The output's shape is declared as records in Catalog.cs and State.cs
+     (plus StationInfo.cs, AvailabilityInfo.cs and KnownRecipes.cs, which State references).
+     Compact rows the page reads by position stay `object[]`, built only by `Module/Rows.cs`.
+     `Tests/fixtures/rows.json` has a sample of each row: the C# tests check the module writes it, and the page tests check app.js reads it.
+     Don't bundle a JSON library: it would clash with the game's copy.
+3. **Page** (`web/app.js`, `index.html`, `style.css`): all presentation and derivation logic.
+   - The module exports raw game data, and the page derives requirements, routes, categories, biomes and
+     readiness. Prefer page-only changes.
+   - `setHtml` only writes to the DOM when the content changed. Keep that: re-rendering every second used
+     to swallow clicks.
+
+### Data flow
+
+- **`/api/catalog`**: static data built once per world. It holds the achievements with their requirement
+  tuples `[kind, key, need, op, mod, itemToken]`, plus recipes, conversions (cook, ferment, smelt), drops,
+  pickables, creatures, fish and tree-stat biomes, pieces, item info and localized names.
+  - It carries a version number, and the page refetches when the version changes.
+  - The version is seeded per module load, so a reloaded module forces a refetch.
+- **`/api/state`**: rebuilt every `RefreshSeconds` (default 1 s). It holds per-achievement values,
+  inventory, nearby stations, `avail` (craftability), `known` (recipe unlocks) and `perf`.
+  - The module idles if no `/api/state` request has arrived in 5 s, so it costs nothing with no page open.
+- **`Module/Availability.cs`**: computes craft and build readiness every 2 s.
+  - Unlock status (`known`) is refreshed every cycle.
+  - Material counts are computed only at a station or with a build tool equipped.
+  - Counts come from one pass over inventory plus ValheimPlus's chest cache
+    (`ValheimPlus.GameClasses.Inventory_NearbyChests_Cache.chests`, via reflection; optional).
+  - The material rules themselves (quality levels, world level, upgrade-only materials) are in `Module/Materials.cs`,
+    on plain values, with unit tests.
+  - Each cycle it also spot-checks 4 recipes against the game's own `Player.HaveRequirementItems`, and the
+    page shows any mismatch.
+  - Calling that check for every recipe is too slow (about 75 ms).
+
+### Game rules the code depends on
+
+- Progress values come from `profile.m_playerStats[(int)achievement.m_difficultyRequirement]`. Pickable stats
+  are keyed by prefab name; everything else is keyed by token.
+- Dynamic achievements (The Carpenter, The Artisan, ...) are filled by the game from everything it knows,
+  so mod-added pieces and items become real requirements. `Module/ModOrigin.cs` builds the catalog's
+  `modded` map (requirement key -> mod name):
+  - Mod-added means the component or GameObject has a negative instance ID (created at runtime, e.g. Plant
+    Everything adding a `Piece` to a vanilla prefab, or Jotunn clones), or the prefab is in a mod's asset bundle.
+  - The name comes from a Jotunn-style `SourceMod`, else the bundle's owner, else the plugin whose static data
+    references the object (found by walking every BepInEx plugin's static fields).
+  - The walk (`Module/ObjectWalk.cs`) and the naming rule have no Unity types, so they have unit tests.
+  - Token-based detection was tried and dropped: some vanilla pieces (`$piece_darkwoodbeam67`) have no translation.
+- Upgrade-only materials (battle idols) count only at upgrader stations:
+  `st == null ? !q.m_upgraderResource : st.m_upgrader == q.m_upgraderResource`.
+- Recipes with `m_noCraftOnlyUpgrade` can't craft the item (Upgrade tab only). Both the module and the page
+  exclude them.
+- On a server, cooked or forged output is credited to the station's ZDO owner, not to whoever takes it off.
+  The station panel shows the owner. Ownership (`ZDOMan.ReleaseNearbyZDOS`): a new piece belongs to whoever
+  placed it, and passes to another nearby player only when the owner leaves range or disconnects.
+- Creature biomes come from the zone spawn lists, plus `LOCATION_SPAWNS` in app.js for creatures that spawn in
+  locations and dungeons. It's maintained by hand: location and dungeon prefabs are soft references, and
+  loading them all to read their spawners takes over a minute, which is too slow to do at startup.
+  Raid events are flagged for every biome, so only their names are used, and only for creatures with no other spawn.
+  `CREATURE_OVERRIDES` in app.js covers summons, quest creatures and the Kall fight's Aspects.
+  Spawners gated by a `defeated_*` global key or a persistent event (Seekers everywhere after the Queen,
+  Fimbulvinter) only count for creatures that have no other spawn; otherwise every post-boss creature looks
+  multi-biome.
+- The By-biome list (`reqBiomes` in app.js) puts each requirement in one biome, "Multiple biomes" or "Anywhere".
+  Kills use creature biomes, trophies their droppers' biomes, fish `fishBiomes`, tree stats `treeBiomes`
+  (`TreeBase.m_treeStatType` of zone vegetation), and other stats the `STAT_BIOMES` table in app.js.
+- Item categories recreate My Little UI's craft sort rules (`CATEGORY_RULES` in app.js) without depending
+  on that mod.
+
+## Repo conventions
+
+- LF line endings everywhere, enforced by `.gitattributes`. Scripted rewrites must not write CRLF.

@@ -1,0 +1,16 @@
+<Project>
+  <PropertyGroup>
+    <TargetFramework>net48</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <DebugType>portable</DebugType>
+  </PropertyGroup>
+  <!-- Compile-only references from NuGet, so builds need no game install (CI included).
+       ExcludeAssets="runtime" keeps them out of bin: the game supplies the real DLLs.
+       UnityEngine.Modules must match the game's Unity version (BepInEx logs "Running under Unity v..."). -->
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
+    <PackageReference Include="BepInEx.BaseLib" Version="5.4.20" ExcludeAssets="runtime" PrivateAssets="all" />
+    <PackageReference Include="UnityEngine.Modules" Version="6000.0.75" ExcludeAssets="runtime" PrivateAssets="all" />
+  </ItemGroup>
+</Project>

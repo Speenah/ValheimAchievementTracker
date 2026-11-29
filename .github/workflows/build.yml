@@ -1,0 +1,46 @@
+name: Build
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    # package.ps1 is Windows PowerShell with backslash paths.
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Package
+        shell: powershell
+        run: .\package.ps1
+
+      - name: Unit tests
+        run: dotnet test Tests -c Release --nologo
+
+      # ReSharper's inspections with its default settings, as Rider shows them.
+      # inspectcode exits 0 even with findings, so the script fails the step instead.
+      - name: ReSharper inspections
+        shell: pwsh
+        run: |
+          dotnet tool restore
+          dotnet jb inspectcode AchievementTracker.sln --output=inspect.sarif --severity=WARNING --properties:Configuration=Release --no-swea --verbosity=WARN
+          $results = (Get-Content inspect.sarif -Raw | ConvertFrom-Json).runs[0].results
+          foreach ($r in $results) {
+            $loc = $r.locations[0].physicalLocation
+            $kind = if ($r.level -eq 'error') { 'error' } else { 'warning' }
+            Write-Output "::${kind} file=$($loc.artifactLocation.uri),line=$($loc.region.startLine)::$($r.ruleId): $($r.message.text)"
+          }
+          if ($results.Count -gt 0) { Write-Output "$($results.Count) ReSharper finding(s)"; exit 1 }
+
+      - name: Check page script syntax
+        run: node --check web/app.js
+
+      # Finds Tests/web/*.test.js; the tests load web/app.js unchanged in a VM.
+      - name: Page unit tests
+        run: node --test

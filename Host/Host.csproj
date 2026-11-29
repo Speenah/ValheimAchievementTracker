@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>AchievementTracker</AssemblyName>
+    <RootNamespace>AchievementTracker</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- The version BepInEx 5 ships in BepInEx\core. -->
+    <PackageReference Include="Mono.Cecil" Version="0.10.4" ExcludeAssets="runtime" PrivateAssets="all" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="AchievementTracker.Tests" />
+  </ItemGroup>
+  <!-- No install step: install from the dist zip made by package.ps1. -->
+</Project>

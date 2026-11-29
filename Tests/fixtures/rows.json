@@ -1,0 +1,16 @@
+{
+  "requirement": ["craft","SwordIron",2,0,0,"$item_sword_iron"],
+  "killRequirement": ["kill","$enemy_troll",3,0,3,null],
+  "material": ["$item_iron",20,0],
+  "upgradeMaterial": ["$item_battleidol",1,1],
+  "creature": ["$enemy_troll","Troll",8,1,false,["hildirboss1"]],
+  "cook": ["$item_cookedmeat","$piece_cookingstation","$item_meat","25","0","piece_cookingstation"],
+  "ferment": ["$item_mead_hp_minor","$piece_fermenter","$item_mead_base_hp_minor","6","fermenter"],
+  "smelt": ["$item_copper","$piece_smelter","$item_copperore","smelter"],
+  "achievement": [false,[1,1.5],{"1":2.5}],
+  "slot": ["SerpentMeat",1,"Serpent meat"],
+  "availItem": [false,true,true,[],2],
+  "availPiece": [false,false,true,false,["$item_stone"]],
+  "knownItem": [false,["$item_iron"],1],
+  "knownPiece": [true,[]]
+}
