@@ -1,7 +1,9 @@
 name: Build
 
 on:
+  # Branches only: a tag push runs release.yml instead.
   push:
+    branches: ['**']
   pull_request:
   workflow_dispatch:
 

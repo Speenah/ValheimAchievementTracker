@@ -48,10 +48,13 @@ and `Digitalroot.Valheim.Common.References` (stripped, publicized game assemblie
 UnityEngine.Modules (match "Running under Unity v..." in the log).
 
 CI (`.github/workflows/build.yml`) runs `package.ps1`, the unit tests, ReSharper inspections (failing on any warning)
-and a syntax check of `web/app.js` on every push and PR.
+and a syntax check of `web/app.js` on every branch push and PR.
 It runs on Windows only. A Linux job was tried and dropped: `dotnet test` no longer runs net48 tests under Mono,
 and with xunit's console runner 7 HttpTests cases failed on Windows-style paths.
-It keeps no zip; release builds are a separate step.
+It keeps no zip and doesn't run on tags.
+Releases come from `.github/workflows/release.yml`: pushing a `vX.Y.Z` tag checks the tag matches the
+`BepInPlugin` version, runs `package.ps1` and the unit tests, and publishes a GitHub Release with the zip.
+Tag only a commit whose branch build is green, since the release job skips inspections and page tests.
 Dependabot opens a PR when the Valheim reference package updates, so a game update that breaks
 compilation shows up as a failing build.
 A green build doesn't prove the mod works on the new game version: check it in game too.

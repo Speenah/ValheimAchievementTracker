@@ -1,0 +1,42 @@
+name: Release
+
+# Pushing a vX.Y.Z tag builds the zip and publishes it as a GitHub Release.
+# Inspections and page tests already ran on the tagged commit's branch push.
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    # package.ps1 is Windows PowerShell with backslash paths.
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 8.0.x
+
+      # The tag must name the version package.ps1 reads from HostPlugin.cs.
+      - name: Check tag matches plugin version
+        shell: pwsh
+        run: |
+          $src = Get-Content Host/HostPlugin.cs -Raw
+          if ($src -notmatch 'BepInPlugin\(Guid,\s*"[^"]+",\s*"([^"]+)"\)') { throw 'Version not found in HostPlugin.cs' }
+          if ("v$($Matches[1])" -ne $env:GITHUB_REF_NAME) { throw "Tag $env:GITHUB_REF_NAME doesn't match plugin version $($Matches[1])" }
+
+      - name: Package
+        shell: powershell
+        run: .\package.ps1
+
+      - name: Unit tests
+        run: dotnet test Tests -c Release --nologo
+
+      - name: Publish release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create $env:GITHUB_REF_NAME (Get-Item dist/*.zip).FullName --verify-tag --title $env:GITHUB_REF_NAME --generate-notes
