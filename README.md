@@ -7,8 +7,8 @@ and whether you can make the item right now.
 
 ## Install
 
-- **Mod Manager:** Coming Soon
-- **Manual:** extract the zip into `Valheim\BepInEx\plugins\`.
+- **Mod manager:** install it from your mod manager, or drag and drop the zip onto the mod manager window.
+- **Manual:** copy the zip's `plugins\AchievementTracker` folder into `Valheim\BepInEx\plugins\`.
   You should end up with `BepInEx\plugins\AchievementTracker\AchievementTracker.dll`.
 
 Requires BepInEx.
