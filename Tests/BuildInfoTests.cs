@@ -1,4 +1,3 @@
-using System;
 using System.Diagnostics;
 using Xunit;
 
@@ -14,13 +13,14 @@ namespace AchievementTracker.Tests
             var informational = FileVersionInfo.GetVersionInfo(typeof(BuildInfo).Assembly.Location).ProductVersion;
 
             // "1.0.1-alpha.0.3+abc123" -> "1.0.1"
-            Assert.Equal(informational.Split('-', '+')[0], BuildInfo.Version);
+            Assert.Equal(BuildInfo.Version, informational.Split('-', '+')[0]);
         }
 
         [Fact]
         public void PluginVersionParsesTheWayBepInExReadsIt()
         {
-            Assert.Equal(BuildInfo.Version, new Version(BuildInfo.Version).ToString(3));
+            // System. because the game references have their own Version class.
+            Assert.Equal(BuildInfo.Version, new System.Version(BuildInfo.Version).ToString(3));
         }
     }
 }
