@@ -88,6 +88,36 @@ namespace AchievementTracker.Tests
             Assert.Equal(allowed, Http.IsAllowedRequest("GET /api/state HTTP/1.1\r\nHost: localhost:8787\r\n" + fetchSite));
         }
 
+        // Clicking a link to the page on a mod site: what Chrome and Firefox send for it.
+        private const string LinkClick = "Sec-Fetch-Site: cross-site\r\nSec-Fetch-Mode: navigate\r\nSec-Fetch-Dest: document\r\n";
+
+        [Theory]
+        [InlineData("GET / HTTP/1.1")]
+        [InlineData("GET /index.html HTTP/1.1")]
+        [InlineData("GET /?tab=biome HTTP/1.1")]
+        public void IsAllowedRequestOpensThePageFromAnotherSitesLink(string requestLine)
+        {
+            Assert.True(Http.IsAllowedRequest(requestLine + "\r\nHost: localhost:8787\r\n" + LinkClick));
+        }
+
+        [Theory]
+        [InlineData("GET /api/reload HTTP/1.1", LinkClick)]  // a link must not trigger a rebuild
+        [InlineData("GET /api/state HTTP/1.1", LinkClick)]
+        [InlineData("POST / HTTP/1.1", LinkClick)]           // a form posted from the other site
+        [InlineData("GET / HTTP/1.1", "Sec-Fetch-Site: cross-site\r\nSec-Fetch-Mode: navigate\r\nSec-Fetch-Dest: iframe\r\n")]
+        [InlineData("GET / HTTP/1.1", "Sec-Fetch-Site: cross-site\r\nSec-Fetch-Mode: no-cors\r\nSec-Fetch-Dest: script\r\n")]
+        [InlineData("GET / HTTP/1.1", "Sec-Fetch-Site: cross-site\r\nSec-Fetch-Mode: cors\r\nSec-Fetch-Dest: empty\r\n")]  // fetch()
+        public void IsAllowedRequestRefusesOtherSitesBeyondOpeningThePage(string requestLine, string fetchHeaders)
+        {
+            Assert.False(Http.IsAllowedRequest(requestLine + "\r\nHost: localhost:8787\r\n" + fetchHeaders));
+        }
+
+        [Fact]
+        public void IsAllowedRequestRefusesALinkClickWithAForeignHost()
+        {
+            Assert.False(Http.IsAllowedRequest("GET / HTTP/1.1\r\nHost: evil.example\r\n" + LinkClick));
+        }
+
         [Fact]
         public void IsAllowedRequestRefusesAForeignHost()
         {

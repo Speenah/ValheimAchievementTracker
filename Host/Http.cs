@@ -30,8 +30,18 @@ namespace AchievementTracker
 
         // Refuse other sites' pages: a DNS-rebinding page arrives with its own domain in Host,
         // and a cross-site request (Sec-Fetch-Site) could read state or trigger a rebuild.
+        // A link on another site (a mod page) is a cross-site request too, so opening the page that way is let through.
         public static bool IsAllowedRequest(string head) =>
-            IsAllowedHost(Header(head, "Host")) && Header(head, "Sec-Fetch-Site") is not ("cross-site" or "same-site");
+            IsAllowedHost(Header(head, "Host")) &&
+            (Header(head, "Sec-Fetch-Site") is not ("cross-site" or "same-site") || IsPageNavigation(head));
+
+        // A GET that opens a page in a tab: the browser sends Mode navigate and Dest document only for that, never for fetch().
+        // The other site can't read what it opened, and the page's own API calls are same-origin.
+        // The API stays refused (a link to /api/reload would trigger a rebuild), and so does a frame (Dest iframe), against clickjacking.
+        private static bool IsPageNavigation(string head) =>
+            head.StartsWith("GET ", StringComparison.Ordinal) &&
+            Header(head, "Sec-Fetch-Mode") == "navigate" && Header(head, "Sec-Fetch-Dest") == "document" &&
+            Target(head, out var path, out _) && !path.StartsWith("/api/", StringComparison.Ordinal);
 
         // The file a URL path names inside root, or null if it points outside root (or isn't a valid path).
         public static string StaticFile(string root, string urlPath)
