@@ -1,0 +1,8 @@
+<Project>
+  <!-- dotnet test can only host net48 tests on Windows. Elsewhere Tests.csproj points VSTestTargets here,
+       so dotnet test runs them with xUnit's console runner under Mono and stays the one command everywhere. -->
+  <Target Name="VSTest" Condition="'$(IsTestProject)' == 'true'">
+    <CallTarget Condition="'$(VSTestNoBuild)' != 'true'" Targets="Build" />
+    <Exec Command="mono &quot;$(XunitConsole48Path)&quot; &quot;$(TargetPath)&quot; -nologo" />
+  </Target>
+</Project>
