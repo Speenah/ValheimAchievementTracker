@@ -1,0 +1,17 @@
+# Groups GitHub's generated release notes by PR label.
+# Each PR lands in the first category whose labels it has.
+changelog:
+  categories:
+    - title: Features
+      labels:
+        - feature
+    - title: Fixes
+      labels:
+        - bug
+    - title: Repo and CI
+      labels:
+        - infra
+        - github_actions
+    - title: Other changes
+      labels:
+        - "*"
