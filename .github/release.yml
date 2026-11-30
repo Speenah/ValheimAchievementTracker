@@ -2,10 +2,10 @@
 # Each PR lands in the first category whose labels it has.
 changelog:
   categories:
-    - title: Features
+    - title: Mod Features
       labels:
         - feature
-    - title: Fixes
+    - title: Bug Fixes
       labels:
         - bug
     - title: Repo and CI
