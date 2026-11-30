@@ -30,7 +30,7 @@ jobs:
           dotnet-version: 8.0.x
 
       - name: Cache NuGet packages
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ~/.nuget/packages
           key: nuget-${{ runner.os }}-${{ hashFiles('**/*.csproj', 'Directory.Build.props') }}
@@ -58,7 +58,7 @@ jobs:
 
       - name: Upload zip
         if: inputs.is_release
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: zip
           path: dist/*.zip
@@ -81,7 +81,7 @@ jobs:
 
       # Also holds the jb tool package, so dotnet tool restore skips its download.
       - name: Cache NuGet packages
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ~/.nuget/packages
           key: nuget-${{ runner.os }}-${{ hashFiles('**/*.csproj', 'Directory.Build.props', '.config/dotnet-tools.json') }}
@@ -90,7 +90,7 @@ jobs:
       # inspectcode's solution caches, so unchanged files aren't analyzed from scratch.
       # Saved under each commit; a run starts from the newest one.
       - name: Cache inspections
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ${{ runner.temp }}/resharper
           key: resharper-${{ hashFiles('.config/dotnet-tools.json') }}-${{ github.sha }}
