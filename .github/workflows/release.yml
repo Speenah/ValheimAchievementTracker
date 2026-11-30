@@ -2,7 +2,7 @@ name: Release
 
 # Two ways to release, both ending in the full Build and a GitHub Release with its zip:
 # - Push a vX.Y.Z tag: the tag as title, generated notes.
-# - Run workflow (Actions tab): tags the chosen branch's commit, with an optional title and notes.
+# - Run workflow (Actions tab): tags the chosen branch's commit, then reruns itself on that tag with an optional title and notes.
 # The build takes its version from the tag (MinVer), so the tag is the only place a version is set.
 on:
   push:
@@ -20,21 +20,21 @@ on:
         required: false
 
 jobs:
-  # Run workflow only. A tag pushed with the workflow token starts no other workflow, so this doesn't release twice.
+  # A tag pushed with the workflow token starts no workflow, so the release is dispatched on the tag instead.
   tag:
-    if: github.event_name == 'workflow_dispatch'
+    if: github.ref_type == 'branch'
     runs-on: ubuntu-latest
     permissions:
       contents: write
-    outputs:
-      tag: ${{ steps.tag.outputs.tag }}
+      actions: write
     steps:
-      - name: Create tag
-        id: tag
+      - name: Create tag and release it
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           VERSION: ${{ inputs.version }}
+          TITLE: ${{ inputs.title }}
+          NOTES: ${{ inputs.notes }}
         run: |
           version="${VERSION#v}"
           if ! [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
@@ -43,19 +43,16 @@ jobs:
           fi
           # Fails if the tag already exists.
           gh api "repos/$GH_REPO/git/refs" -f ref="refs/tags/v$version" -f sha="$GITHUB_SHA" > /dev/null
-          echo "tag=v$version" >> "$GITHUB_OUTPUT"
+          gh workflow run release.yml --ref "v$version" -f version="$version" -f title="$TITLE" -f notes="$NOTES"
 
   build:
-    needs: tag
-    # Runs when tag was skipped (tag push) but not when it failed.
-    if: ${{ !failure() && !cancelled() }}
+    if: github.ref_type == 'tag'
     uses: ./.github/workflows/build.yml
     with:
       is_release: true
 
   release:
-    needs: [tag, build]
-    if: ${{ !failure() && !cancelled() }}
+    needs: build
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -70,7 +67,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           # No checkout, so gh needs the repo named.
           GH_REPO: ${{ github.repository }}
-          TAG: ${{ needs.tag.outputs.tag || github.ref_name }}
+          TAG: ${{ github.ref_name }}
           TITLE: ${{ inputs.title }}
           NOTES: ${{ inputs.notes }}
         run: |
@@ -82,8 +79,7 @@ jobs:
           gh release create "$TAG" dist/*.zip --verify-tag --title "$title" --notes "$notes" --generate-notes
 
   nexus:
-    needs: [tag, release]
-    if: ${{ !failure() && !cancelled() }}
+    needs: release
     runs-on: ubuntu-latest
     environment: nexus
     permissions:
@@ -98,7 +94,7 @@ jobs:
       - name: Find zip and version
         id: zip
         env:
-          TAG: ${{ needs.tag.outputs.tag || github.ref_name }}
+          TAG: ${{ github.ref_name }}
         run: |
           echo "path=$(ls dist/*.zip)" >> "$GITHUB_OUTPUT"
           echo "version=${TAG#v}" >> "$GITHUB_OUTPUT"
@@ -108,7 +104,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-          TAG: ${{ needs.tag.outputs.tag || github.ref_name }}
+          TAG: ${{ github.ref_name }}
         run: |
           previous=$(gh release list --json tagName -q '.[1].tagName')
           # PRs are squash merged, so each commit between the two tags is one PR.
