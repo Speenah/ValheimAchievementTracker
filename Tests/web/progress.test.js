@@ -169,8 +169,8 @@ test('a best-ever stat shows the current run beside it until it is met', () => {
   };
   const html = card(29, 4);
   assert.match(html, /29 \/ 30/);
-  assert.match(html, />now 4</);
-  assert.match(card(29, 0), />now 0</); // just died: the run restarts at zero
+  assert.match(html, />now 4\/30</);
+  assert.match(card(29, 0), />now 0\/30</); // just died: the run restarts at zero
   assert.doesNotMatch(card(30, 30), /class="current"/);
   assert.doesNotMatch(card(12), /class="current"/); // an older module that doesn't send it
 });

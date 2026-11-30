@@ -903,7 +903,7 @@ const CURRENT_TIP = 'Your current run: it restarts at 0 when you die, and only m
   'The count on the right is your best run, which is what the achievement needs.';
 function currentRun(r) {
   const now = state.current?.[r[1]];
-  return now != null ? '<span class="current" title="' + CURRENT_TIP + '">now ' + fmt(now) + '</span>' : '';
+  return now != null ? '<span class="current" title="' + CURRENT_TIP + '">now ' + fmt(now) + '/' + fmt(r[2]) + '</span>' : '';
 }
 
 // Where/how to satisfy a requirement.
