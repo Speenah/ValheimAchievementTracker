@@ -160,11 +160,17 @@ const EVENT_NAMES = {
 };
 function eventName(id) { return EVENT_NAMES[id] || humanize(id) + ' raid'; }
 
-// The bait a fish bites on, likeliest first (catalog.fishBaits, from the game's fish data). Bait you carry is ticked.
+// The bait a fish bites on, likeliest first (catalog.fishBaits, from the game's fish data).
+// Bait you carry is ticked; bait in a nearby chest says so, like "Materials ready".
 function baitChips(tok) {
-  return (catalog.fishBaits?.[tok] || []).map((b) => state.inv[b]
-    ? '<span class="biome bait have" title="Bait, in your inventory">✓ ' + esc(name(b)) + '</span>'
-    : '<span class="biome bait" title="Bait">' + esc(name(b)) + '</span>').join('');
+  return (catalog.fishBaits?.[tok] || []).map((b) => {
+    if (state.inv[b]) return '<span class="biome bait have" title="Bait, in your inventory">✓ ' + esc(name(b)) + '</span>';
+    if (chestCount(b)) {
+      const d = state.chestDist?.[b];
+      return '<span class="biome bait chest" title="Bait, in a nearby chest">' + esc(name(b)) + ' · in a nearby chest' + (d != null ? ', ' + fmt(d) + ' m' : '') + '</span>';
+    }
+    return '<span class="biome bait" title="Bait">' + esc(name(b)) + '</span>';
+  }).join('');
 }
 
 function biomeChips(tok) {
