@@ -4,8 +4,15 @@
     <RootNamespace>AchievementTracker</RootNamespace>
   </PropertyGroup>
   <ItemGroup>
-    <!-- The version BepInEx 5 ships in BepInEx\core. -->
-    <PackageReference Include="Mono.Cecil" Version="0.10.4" ExcludeAssets="runtime" PrivateAssets="all" />
+    <!-- For DevModuleLoader.cs, which only Debug builds compile. The version BepInEx 5 ships in BepInEx\core. -->
+    <PackageReference Include="Mono.Cecil" Version="0.10.4" ExcludeAssets="runtime" PrivateAssets="all" Condition="'$(Configuration)' == 'Debug'" />
+    <!-- The module's references, for its built-in copy below. -->
+    <PackageReference Include="Digitalroot.Valheim.Common.References" Version="1.0.22" PrivateAssets="all" />
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.2" ExcludeAssets="runtime" PrivateAssets="all" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- The module's sources, compiled in so releases ship one DLL. Module.csproj still builds the hot-reloadable copy. -->
+    <Compile Include="..\Module\**\*.cs" Exclude="..\Module\bin\**;..\Module\obj\**" Link="Module\%(RecursiveDir)%(Filename)%(Extension)" />
   </ItemGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="AchievementTracker.Tests" />

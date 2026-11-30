@@ -49,9 +49,12 @@ jobs:
           $archive = [System.IO.Compression.ZipFile]::OpenRead($zip.FullName)
           try { $names = $archive.Entries.FullName } finally { $archive.Dispose() }
           $expected = 'manifest.json', 'icon.png', 'README.md', 'plugins/AchievementTracker/AchievementTracker.dll',
-            'plugins/AchievementTracker/AchievementTracker.Module.bin', 'plugins/AchievementTracker/web/index.html', 'plugins/AchievementTracker/web/icon.png'
+            'plugins/AchievementTracker/web/index.html', 'plugins/AchievementTracker/web/icon.png'
           $missing = $expected | Where-Object { $names -notcontains $_ }
           if ($missing) { throw "Missing from $($zip.Name): $($missing -join ', ')" }
+          # Stores flag assemblies under other extensions, and the dev module must never ship.
+          $extra = $names | Where-Object { $_ -match '\.(bin|dll)$' -and $_ -ne 'plugins/AchievementTracker/AchievementTracker.dll' }
+          if ($extra) { throw "Unexpected binaries in $($zip.Name): $($extra -join ', ')" }
 
       - name: Unit tests
         run: dotnet test Tests -c Release --nologo

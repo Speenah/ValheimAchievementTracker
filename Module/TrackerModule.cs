@@ -51,8 +51,8 @@ namespace AchievementTracker
 
         private readonly List<AchRef> _achs = [];
 
-        // The host constructs this by reflection with (logger, plugin folder). Keep the signature even though
-        // nothing reads the folder yet: a running host would fail to load a module whose constructor changed.
+        // The host constructs this with (logger, plugin folder), and Debug builds also by reflection when hot-reloading.
+        // Keep the signature even though nothing reads the folder yet: a running host would fail to load a module whose constructor changed.
         // ReSharper disable once UnusedParameter.Local
         public TrackerModule(ManualLogSource log, string pluginDir)
         {
