@@ -96,12 +96,19 @@ jobs:
           key: resharper-${{ hashFiles('.config/dotnet-tools.json') }}-${{ github.sha }}
           restore-keys: resharper-${{ hashFiles('.config/dotnet-tools.json') }}-
 
+      # inspectcode doesn't restore; without the packages it can't see the net48 reference assemblies.
+      - name: Restore
+        run: |
+          dotnet tool restore
+          dotnet restore AchievementTracker.sln
+
       # inspectcode exits 0 even with findings, so the script fails the step instead.
+      # It also only warns when a reference doesn't resolve, and then quietly skips inspections, so that fails too.
       - name: ReSharper inspections
         shell: pwsh
         run: |
-          dotnet tool restore
-          dotnet jb inspectcode AchievementTracker.sln --output=inspect.sarif --severity=WARNING --properties:Configuration=Release --no-swea --verbosity=WARN --caches-home="$env:RUNNER_TEMP/resharper"
+          dotnet jb inspectcode AchievementTracker.sln --output=inspect.sarif --severity=WARNING --properties:Configuration=Release --no-swea --verbosity=WARN --caches-home="$env:RUNNER_TEMP/resharper" 2>&1 | Tee-Object -Variable log
+          if ($log -match 'Unable to resolve reference') { Write-Output '::error::inspectcode could not resolve references'; exit 1 }
           $results = (Get-Content inspect.sarif -Raw | ConvertFrom-Json).runs[0].results
           foreach ($r in $results) {
             $loc = $r.locations[0].physicalLocation
