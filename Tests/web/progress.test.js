@@ -159,3 +159,18 @@ test('craftMats keeps only the materials the recipe’s station uses', () => {
   assert.deepEqual(at(false), [['$item_bronze', 2, 0]]);
   assert.deepEqual(at(true), [['$item_idol', 1, 1]]);
 });
+
+test('a best-ever stat shows the current run beside it until it is met', () => {
+  const survivor = [['stat', 'ConsecutiveDaysSurvivedMax', 30, GE, 0, null]];
+  const card = (best, now) => {
+    const page = pageWithAch(survivor, [best]);
+    page.setState({ ach: [[false, [best]]], current: now == null ? undefined : { ConsecutiveDaysSurvivedMax: now } });
+    return page.run('reqCard(idx.achs[0], { r: idx.achs[0].reqs[0], i: 0, have: __best, ok: __best >= 30 })', { __best: best });
+  };
+  const html = card(29, 4);
+  assert.match(html, /29 \/ 30/);
+  assert.match(html, />now 4\/30</);
+  assert.match(card(29, 0), />now 0\/30</); // just died: the run restarts at zero
+  assert.doesNotMatch(card(30, 30), /class="current"/);
+  assert.doesNotMatch(card(12), /class="current"/); // an older module that doesn't send it
+});

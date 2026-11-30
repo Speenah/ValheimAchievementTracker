@@ -13,6 +13,7 @@ namespace AchievementTracker
         string CurrentDiff,
         CheatInfo Cheat,
         List<object[]> Ach,                  // per achievement, in catalog order
+        Dictionary<string, float> Current,   // best-ever stat requirement key -> the running stat behind it
         Dictionary<string, int> Inv,         // item token -> count
         List<StationInfo> Stations,
         AvailabilityInfo Avail,              // null until the first check at a station or with a build tool

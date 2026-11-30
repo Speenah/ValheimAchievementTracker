@@ -887,6 +887,7 @@ function reqCard(a, x) {
       a.biomes[i].length ? '<span class="biomes">' + a.biomes[i].map((b) => '<span class="biome">' + esc(b) + '</span>').join('') + '</span>' : '') +
     (!ok ? readyBadgeX(x) : '') +
     (x.alsoAt ? '<span class="also">also at ' + esc(x.alsoAt) + '</span>' : '') +
+    (!ok ? currentRun(r) : '') +
     '<span class="req-val">' + valText + '</span></div>';
   if (!ok) {
     const src = sources(r, 'r' + a.i + '_' + i + (x.route || ''), x.route);
@@ -895,6 +896,14 @@ function reqCard(a, x) {
     if (src.length) h += '<div class="src">' + src.join('') + '</div>';
   }
   return h + '</div>';
+}
+
+// The running count behind a best-ever stat (days survived since your last death, for The Survivor).
+const CURRENT_TIP = 'Your current run: it restarts at 0 when you die, and only mornings you see in game count. ' +
+  'The count on the right is your best run, which is what the achievement needs.';
+function currentRun(r) {
+  const now = state.current?.[r[1]];
+  return now != null ? '<span class="current" title="' + CURRENT_TIP + '">now ' + fmt(now) + '/' + fmt(r[2]) + '</span>' : '';
 }
 
 // Where/how to satisfy a requirement.
