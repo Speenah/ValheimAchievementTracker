@@ -96,6 +96,21 @@ test('pickable requirements use fish biomes, then FISH_FALLBACK', () => {
   assert.deepEqual(biomesOf(page, ['pickable', 'Mushroom', 1, 0, 0, '$t_mushroom']), []);
 });
 
+test('fish cards show the bait after the biome, likeliest first, ticking bait you carry and marking bait in chests; other cards show none', () => {
+  const page = pageWith({
+    fishBiomes: { '$t_fish1': SWAMP },
+    fishBaits: { '$t_fish1': ['$t_bait_swamp', '$t_bait', '$t_bait_cold'] },
+    names: { '$t_fish1': 'Trollfish', '$t_bait_swamp': 'Stingy fishing bait', '$t_bait': 'Fishing bait', '$t_bait_cold': 'Cold fishing bait' },
+  });
+  // Fishing bait is both carried and in a chest: carrying wins.
+  page.setState({ inv: { '$t_bait': 20 }, avail: { chestInv: { '$t_bait': 5, '$t_bait_cold': 10 } }, chestDist: { '$t_bait_cold': 12 } });
+  const card = (r) => page.run('reqCard({ i: 0, diff: "Any", biomes: [reqBiomes(__r)] }, { r: __r, i: 0, have: 0, ok: false })', { __r: r });
+  const chips = (html) => [...html.matchAll(/<span class="biome( [^"]*)?"[^>]*>([^<]*)</g)].map((m) => (m[1] || '') + ': ' + m[2]);
+  assert.deepEqual(chips(card(['pickable', 'Fish1', 1, 0, 0, '$t_fish1'])),
+    [': Swamp', ' bait: Stingy fishing bait', ' bait have: ✓ Fishing bait', ' bait chest: Cold fishing bait · in a nearby chest, 12 m']);
+  assert.deepEqual(chips(card(['pickable', 'Mushroom', 1, 0, 0, '$t_mushroom'])), []);
+});
+
 test('pickup requirements for an item you can make are anywhere, even if creatures drop it', () => {
   const page = pageWith({
     creatures: { Troll: row('$t_troll', 'Troll', FOREST) },

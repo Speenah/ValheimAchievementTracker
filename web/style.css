@@ -129,6 +129,8 @@ input[type=search] {
 .biome.raid { color: var(--warn); background: var(--warn-soft); border-color: transparent; }
 .biome.boss { color: var(--bad); background: var(--bad-soft); border-color: transparent; }
 .biome.unk { color: var(--muted); border-style: dashed; }
+.biome.have { background: var(--good); color: #fff; font-weight: 600; border-color: transparent; }
+.biome.chest { background: var(--good-soft); color: var(--good); border-color: transparent; }
 .ready { font-size: 11px; padding: 1px 8px; border-radius: 99px; white-space: nowrap; }
 .ready.now { background: var(--good); color: #fff; font-weight: 600; }
 .ready.mats { background: var(--good-soft); color: var(--good); }

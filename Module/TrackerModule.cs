@@ -4,6 +4,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Linq;
 using BepInEx.Logging;
 using UnityEngine;
 
@@ -342,6 +343,21 @@ namespace AchievementTracker
                     }
             }
             catch (Exception e) { _log.LogWarning("Fish/tree biome scan: " + e.Message); }
+            // The bait each fish bites on, by fish name token, likeliest first. Every Fish prefab, so fish with no
+            // world spawn (Tetra) get theirs too.
+            var fishBaits = new Dictionary<string, List<string>>();
+            try
+            {
+                foreach (var pf in ZNetScene.instance.m_prefabs)
+                {
+                    var fish = pf ? pf.GetComponent<Fish>() : null;
+                    if (fish == null || string.IsNullOrEmpty(fish.m_name) || fishBaits.ContainsKey(fish.m_name)) continue;
+                    var baits = fish.m_baits.Where(b => b != null && b.m_bait).OrderByDescending(b => b.m_chance)
+                        .Select(b => Tok(b.m_bait)).Distinct().ToList();
+                    if (baits.Count > 0) fishBaits[fish.m_name] = baits;
+                }
+            }
+            catch (Exception e) { _log.LogWarning("Fish bait scan: " + e.Message); }
             // Build pieces: tool, category, required station, materials
             var pieces = new Dictionary<string, PieceInfo>();
             foreach (var tool in _itemByToken.Values)
@@ -381,6 +397,7 @@ namespace AchievementTracker
                 Pickables: pickables,
                 Creatures: creatures,
                 FishBiomes: fishBiomes,
+                FishBaits: fishBaits,
                 TreeBiomes: treeBiomes,
                 Pieces: pieces,
                 Names: _names));

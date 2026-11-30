@@ -130,7 +130,7 @@ The manifest's `dependencies` pins a BepInExPack_Valheim version; bump it when a
 
 - **`/api/catalog`**: static data built once per world. It holds the achievements with their requirement
   tuples `[kind, key, need, op, mod, itemToken]`, plus recipes, conversions (cook, ferment, smelt), drops,
-  pickables, creatures, fish and tree-stat biomes, pieces, item info and localized names.
+  pickables, creatures, fish and tree-stat biomes, fish baits, pieces, item info and localized names.
   - It carries a version number, and the page refetches when the version changes.
   - The version is seeded per module load, so a reloaded module forces a refetch.
 - **`/api/state`**: rebuilt every `RefreshSeconds` (default 1 s). It holds per-achievement values, `current`

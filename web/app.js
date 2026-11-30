@@ -160,6 +160,19 @@ const EVENT_NAMES = {
 };
 function eventName(id) { return EVENT_NAMES[id] || humanize(id) + ' raid'; }
 
+// The bait a fish bites on, likeliest first (catalog.fishBaits, from the game's fish data).
+// Bait you carry is ticked; bait in a nearby chest says so, like "Materials ready".
+function baitChips(tok) {
+  return (catalog.fishBaits?.[tok] || []).map((b) => {
+    if (state.inv[b]) return '<span class="biome bait have" title="Bait, in your inventory">✓ ' + esc(name(b)) + '</span>';
+    if (chestCount(b)) {
+      const d = state.chestDist?.[b];
+      return '<span class="biome bait chest" title="Bait, in a nearby chest">' + esc(name(b)) + ' · in a nearby chest' + (d != null ? ', ' + fmt(d) + ' m' : '') + '</span>';
+    }
+    return '<span class="biome bait" title="Bait">' + esc(name(b)) + '</span>';
+  }).join('');
+}
+
 function biomeChips(tok) {
   const c = creatureInfo(tok);
   let h = c.biomes.map((b) => '<span class="biome">' + esc(b) + '</span>').join('');
@@ -879,12 +892,13 @@ function reqCard(a, x) {
   const { r, i, have, raw, ok } = x;
   const [kind, , need] = r;
   const valText = need > 1 || have > 1 ? fmt(Math.min(have, need)) + ' / ' + fmt(need) : (ok ? 'done' : 'not yet');
+  const chips = kind === 'kill' ? biomeChips(r[1]) :
+    a.biomes[i].map((b) => '<span class="biome">' + esc(b) + '</span>').join('') + (kind === 'pickable' ? baitChips(r[5] || r[1]) : '');
   let h = '<div class="req' + (ok ? ' met' : '') + (flashKeys.has(a.i + ':' + i) ? ' flash' : '') + '">' +
     '<div class="req-top"><span class="check">' + (ok ? '✓' : '') + '</span>' +
     '<span class="req-name">' + esc(reqTitle(r)) + '</span><span class="req-kind">' + esc(KIND_LABEL[kind] || kind) + '</span>' +
     (modOf(r) ? '<span class="modtag" title="' + MOD_TIP + '">' + esc(modOf(r)) + '</span>' : '') +
-    (kind === 'kill' ? '<span class="biomes">' + biomeChips(r[1]) + '</span>' :
-      a.biomes[i].length ? '<span class="biomes">' + a.biomes[i].map((b) => '<span class="biome">' + esc(b) + '</span>').join('') + '</span>' : '') +
+    (chips ? '<span class="biomes">' + chips + '</span>' : '') +
     (!ok ? readyBadgeX(x) : '') +
     (x.alsoAt ? '<span class="also">also at ' + esc(x.alsoAt) + '</span>' : '') +
     (!ok ? currentRun(r) : '') +

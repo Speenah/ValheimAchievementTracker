@@ -19,6 +19,7 @@ namespace AchievementTracker
         Dictionary<string, HashSet<string>> Pickables, // item prefab -> pickable prefabs
         Dictionary<string, object[]> Creatures,        // prefab -> row
         Dictionary<string, int> FishBiomes,
+        Dictionary<string, List<string>> FishBaits,    // fish token -> bait item tokens, likeliest first
         Dictionary<string, int> TreeBiomes,
         Dictionary<string, PieceInfo> Pieces,          // piece prefab -> piece
         Dictionary<string, string> Names);
