@@ -11,6 +11,8 @@
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
     <PackageReference Include="xunit" Version="2.9.3" />
     <PackageReference Include="xunit.runner.visualstudio" Version="2.8.2" PrivateAssets="all" />
+    <!-- dotnet test can't run net48 tests off Windows; the MonoTest target runs them with this runner under Mono. -->
+    <PackageReference Include="xunit.runner.console" Version="2.9.3" PrivateAssets="all" />
     <!-- A real copy for the tests; the module uses the game's at run time. -->
     <PackageReference Include="Newtonsoft.Json" Version="13.0.2" />
     <!-- Compile-only, for game enum constants (they compile into the test as plain numbers). -->
@@ -20,4 +22,7 @@
     <ProjectReference Include="..\Host\Host.csproj" />
     <ProjectReference Include="..\Module\Module.csproj" />
   </ItemGroup>
+  <Target Name="MonoTest" DependsOnTargets="Build">
+    <Exec Command="mono &quot;$(XunitConsole48Path)&quot; &quot;$(TargetPath)&quot; -nologo" />
+  </Target>
 </Project>

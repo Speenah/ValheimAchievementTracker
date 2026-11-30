@@ -7,7 +7,7 @@ namespace AchievementTracker.Tests
     {
         private const string Root = @"C:\Game\BepInEx\plugins\AchievementTracker\web";
 
-        [Theory]
+        [WindowsTheory]
         [InlineData("/", Root + @"\index.html")]
         [InlineData("/app.js", Root + @"\app.js")]
         [InlineData("/img/a%20b.png", Root + @"\img\a b.png")]
@@ -20,19 +20,25 @@ namespace AchievementTracker.Tests
         [Theory]
         [InlineData("/../AchievementTracker.dll")]
         [InlineData("/..%2fAchievementTracker.dll")]
-        [InlineData("/..%5cAchievementTracker.dll")]
         [InlineData("/../web-old/secret.txt")] // a sibling whose name starts with "web"
         [InlineData("/../web")]
         [InlineData("/C:/Windows/win.ini")]
         [InlineData("/index.html::$DATA")]
         [InlineData("/index.html%00.png")]
-        [InlineData("/%5c%5cserver%5cshare%5cx")] // a UNC path
         public void StaticFileRefusesPathsOutsideTheWebFolder(string url)
         {
             Assert.Null(Http.StaticFile(Root, url));
         }
 
-        [Fact]
+        [WindowsTheory]
+        [InlineData("/..%5cAchievementTracker.dll")]
+        [InlineData("/%5c%5cserver%5cshare%5cx")] // a UNC path
+        public void StaticFileRefusesBackslashPathsOutsideTheWebFolder(string url)
+        {
+            Assert.Null(Http.StaticFile(Root, url));
+        }
+
+        [WindowsFact]
         public void StaticFileAcceptsARootWithATrailingSeparator()
         {
             Assert.Equal(Root + @"\app.js", Http.StaticFile(Root + @"\", "/app.js"));
