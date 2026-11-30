@@ -90,8 +90,9 @@ jobs:
     runs-on: ubuntu-latest
     environment: nexus
     permissions:
-      # Reads the release notes for the changelog.
+      # Reads releases, commits and PRs for the changelog.
       contents: read
+      pull-requests: read
     steps:
       - uses: actions/download-artifact@v8
         with:
@@ -106,24 +107,21 @@ jobs:
           echo "path=$(ls dist/*.zip)" >> "$GITHUB_OUTPUT"
           echo "version=${TAG#v}" >> "$GITHUB_OUTPUT"
 
-      # The Mod Features and Bug Fixes lines of the release notes, as plain PR titles.
-      # Repo and CI and Other changes don't affect players, so they stay off Nexus.
-      - name: Changelog from release notes
+      # Titles of the feature and bug PRs merged since the previous release.
+      # infra and unlabeled PRs don't affect players, so they stay off Nexus.
+      - name: Changelog from PR titles
         id: changelog
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           TAG: ${{ needs.tag.outputs.tag || github.ref_name }}
         run: |
-          gh release view "$TAG" --json body --jq .body > notes.md
-          # Keeps "* Title by @user in https://...pull/N" lines under those two headings, as just the title.
-          # Only below "## What's Changed", so notes typed into the Run workflow form are left out.
-          awk '
-            /^## What.s Changed/ { generated = 1; next }
-            /^### / { keep = generated && ($0 == "### Mod Features" || $0 == "### Bug Fixes"); next }
-            /^## |^\*\*Full Changelog/ { keep = 0 }
-            keep && /^\* / { sub(/^\* /, ""); sub(/ by @[^ ]+ in https:[^ ]+$/, ""); print }
-          ' notes.md > changelog.txt
+          # Releases come newest first, and this release is already one of them.
+          previous=$(gh api "repos/$GH_REPO/releases" --jq "map(.tag_name | select(. != \"$TAG\")) | .[0]")
+          # PRs are squash merged, so each commit between the two tags is one PR.
+          for sha in $(gh api "repos/$GH_REPO/compare/$previous...$TAG" --jq '.commits[].sha'); do
+            gh api "repos/$GH_REPO/commits/$sha/pulls" --jq '.[] | select(any(.labels[].name; . == "feature" or . == "bug")) | .title'
+          done > changelog.txt
           cat changelog.txt
           # Multi-line output; empty when the release has no feature or bug PRs, and then no changelog is sent.
           { echo 'text<<CHANGELOG_EOF'; cat changelog.txt; echo 'CHANGELOG_EOF'; } >> "$GITHUB_OUTPUT"
