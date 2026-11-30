@@ -12,7 +12,6 @@ namespace AchievementTracker
 {
     public partial class TrackerModule
     {
-        private int _ciProbeUnused;
         private const float AvailEvery = 2f;
         private float _nextAvail;
         private AvailabilityInfo _avail;
