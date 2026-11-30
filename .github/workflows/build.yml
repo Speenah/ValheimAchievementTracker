@@ -14,6 +14,7 @@ on:
         type: boolean
         default: false
 
+# Three jobs run side by side; a release (release.yml) waits for all three, so nothing ships with a failing check.
 jobs:
   build:
     # package.ps1 is Windows PowerShell with backslash paths.
@@ -27,6 +28,13 @@ jobs:
       - uses: actions/setup-dotnet@v6
         with:
           dotnet-version: 8.0.x
+
+      - name: Cache NuGet packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ hashFiles('**/*.csproj', 'Directory.Build.props') }}
+          restore-keys: nuget-${{ runner.os }}-
 
       - name: Package
         shell: powershell
@@ -48,13 +56,52 @@ jobs:
       - name: Unit tests
         run: dotnet test Tests -c Release --nologo
 
-      # ReSharper's inspections with its default settings, as Rider shows them.
+      - name: Upload zip
+        if: inputs.is_release
+        uses: actions/upload-artifact@v4
+        with:
+          name: zip
+          path: dist/*.zip
+          retention-days: 1
+
+  # ReSharper's inspections with its default settings, as Rider shows them.
+  # On Linux: every reference comes from NuGet, and it skips the Windows file watchers
+  # that made inspectcode wait out 15 second timeouts on exit.
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # MinVer runs during the project load too.
+          fetch-depth: 0
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 8.0.x
+
+      # Also holds the jb tool package, so dotnet tool restore skips its download.
+      - name: Cache NuGet packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ hashFiles('**/*.csproj', 'Directory.Build.props', '.config/dotnet-tools.json') }}
+          restore-keys: nuget-${{ runner.os }}-
+
+      # inspectcode's solution caches, so unchanged files aren't analyzed from scratch.
+      # Saved under each commit; a run starts from the newest one.
+      - name: Cache inspections
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/resharper
+          key: resharper-${{ hashFiles('.config/dotnet-tools.json') }}-${{ github.sha }}
+          restore-keys: resharper-${{ hashFiles('.config/dotnet-tools.json') }}-
+
       # inspectcode exits 0 even with findings, so the script fails the step instead.
       - name: ReSharper inspections
         shell: pwsh
         run: |
           dotnet tool restore
-          dotnet jb inspectcode AchievementTracker.sln --output=inspect.sarif --severity=WARNING --properties:Configuration=Release --no-swea --verbosity=WARN
+          dotnet jb inspectcode AchievementTracker.sln --output=inspect.sarif --severity=WARNING --properties:Configuration=Release --no-swea --verbosity=WARN --caches-home="$env:RUNNER_TEMP/resharper"
           $results = (Get-Content inspect.sarif -Raw | ConvertFrom-Json).runs[0].results
           foreach ($r in $results) {
             $loc = $r.locations[0].physicalLocation
@@ -63,17 +110,15 @@ jobs:
           }
           if ($results.Count -gt 0) { Write-Output "$($results.Count) ReSharper finding(s)"; exit 1 }
 
+  # Plain Node, no .NET needed.
+  page-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
       - name: Check page script syntax
         run: node --check web/app.js
 
       # Finds Tests/web/*.test.js; the tests load web/app.js unchanged in a VM.
       - name: Page unit tests
         run: node --test
-
-      - name: Upload zip
-        if: inputs.is_release
-        uses: actions/upload-artifact@v4
-        with:
-          name: zip
-          path: dist/*.zip
-          retention-days: 1
