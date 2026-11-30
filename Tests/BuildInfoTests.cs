@@ -9,7 +9,7 @@ namespace AchievementTracker.Tests
         [Fact]
         public void PluginVersionIsTheBuildsReleaseVersion()
         {
-            // Where package.ps1 reads the zip's version from.
+            // The full version, which also names the zip.
             var informational = FileVersionInfo.GetVersionInfo(typeof(BuildInfo).Assembly.Location).ProductVersion;
 
             // "1.0.1-alpha.0.3+abc123" -> "1.0.1"

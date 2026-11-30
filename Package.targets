@@ -1,0 +1,52 @@
+<Project>
+  <!-- dotnet build Host -c Release -t:Package -> dist/AchievementTracker-<version>.zip, for Thunderstore, Nexus and manual installs.
+       -c Debug adds the module as AchievementTracker.Module.dev.bin for hot reload -> dist/AchievementTracker-<version>-dev.zip. Never upload it. -->
+  <PropertyGroup>
+    <RepoRoot>$(MSBuildThisFileDirectory)</RepoRoot>
+    <IsDevPackage>false</IsDevPackage>
+    <IsDevPackage Condition="'$(Configuration)' == 'Debug'">true</IsDevPackage>
+    <PackageSuffix Condition="$(IsDevPackage)">-dev</PackageSuffix>
+    <PackageStageDir>$(MSBuildProjectDirectory)/$(IntermediateOutputPath)package/</PackageStageDir>
+    <PackagePluginDir>$(PackageStageDir)plugins/AchievementTracker/</PackagePluginDir>
+    <ManifestDescription>A live achievement tracker in your browser: what's done, what's left, and how to get each requirement, with craftability for every recipe and piece.</ManifestDescription>
+  </PropertyGroup>
+
+  <Target Name="Package" DependsOnTargets="Build;MinVer">
+    <Error Condition="$(ManifestDescription.Length) &gt; 250" Text="The manifest description is over Thunderstore's 250 characters." />
+
+    <MSBuild Condition="$(IsDevPackage)" Projects="$(RepoRoot)Module/Module.csproj" Targets="Build" Properties="Configuration=$(Configuration)">
+      <Output TaskParameter="TargetOutputs" ItemName="DevModule" />
+    </MSBuild>
+
+    <!-- Thunderstore's manifest. version_number has to be Major.Minor.Patch, which only tagged builds are, and only those get uploaded. -->
+    <PropertyGroup>
+      <PackageZip>$(RepoRoot)dist/AchievementTracker-$(MinVerVersion)$(PackageSuffix).zip</PackageZip>
+      <ManifestJson>{
+  "name": "AchievementTracker",
+  "version_number": "$(MinVerVersion)",
+  "website_url": "https://github.com/Speenah/ValheimAchievementTracker",
+  "description": "$(ManifestDescription)",
+  "dependencies": [
+    "denikson-BepInExPack_Valheim-5.4.2360"
+  ]
+}</ManifestJson>
+    </PropertyGroup>
+    <ItemGroup>
+      <PackageWeb Include="$(RepoRoot)web/**" />
+      <PackageRoot Include="$(RepoRoot)README.md;$(RepoRoot)LICENSE;$(RepoRoot)web/icon.png" />
+    </ItemGroup>
+
+    <RemoveDir Directories="$(PackageStageDir)" />
+    <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(PackagePluginDir)" />
+    <Copy Condition="$(IsDevPackage)" SourceFiles="@(DevModule)" DestinationFiles="$(PackagePluginDir)AchievementTracker.Module.dev.bin" />
+    <Copy SourceFiles="@(PackageWeb)" DestinationFolder="$(PackagePluginDir)web/%(RecursiveDir)" />
+    <Copy SourceFiles="@(PackageRoot)" DestinationFolder="$(PackageStageDir)" />
+    <!-- WriteLinesToFile writes UTF-8 without a BOM, which Thunderstore requires. -->
+    <WriteLinesToFile File="$(PackageStageDir)manifest.json" Lines="$(ManifestJson)" Overwrite="true" />
+    <MakeDir Directories="$(RepoRoot)dist" />
+    <!-- Entry names use '/' on every OS, which mod managers need. -->
+    <ZipDirectory SourceDirectory="$(PackageStageDir)" DestinationFile="$(PackageZip)" Overwrite="true" />
+    <RemoveDir Directories="$(PackageStageDir)" />
+    <Message Importance="high" Text="Packaged $(PackageZip)" />
+  </Target>
+</Project>

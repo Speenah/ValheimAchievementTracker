@@ -12,5 +12,5 @@
   <ItemGroup>
     <InternalsVisibleTo Include="AchievementTracker.Tests" />
   </ItemGroup>
-  <!-- No install step: install from the dist zip made by package.ps1. -->
+  <!-- No install step: install from the dist zip made by Host's Package target. -->
 </Project>
