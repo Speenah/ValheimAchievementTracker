@@ -19,12 +19,12 @@ namespace AchievementTracker
 
         private string DevModuleFile => Path.Combine(_pluginDir, "AchievementTracker.Module.dev.bin");
 
-        partial void DevAwake()
+        private void DevAwake()
         {
             if (File.Exists(DevModuleFile)) LoadDevModule();
         }
 
-        partial void DevUpdate()
+        private void DevUpdate()
         {
             var now = Time.unscaledTime;
             if (now >= _nextCheck)
@@ -43,9 +43,11 @@ namespace AchievementTracker
             if (File.Exists(DevModuleFile)) LoadDevModule();
         }
 
-        partial void DevRespond(string path, ref string text)
+        private string DevRespond(string path)
         {
-            if (path == "/api/reload") { _reloadRequested = true; text = "{\"ok\":true}"; }
+            if (path != "/api/reload") return null;
+            _reloadRequested = true;
+            return "{\"ok\":true}";
         }
 
         private void LoadDevModule()

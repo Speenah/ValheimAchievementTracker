@@ -48,21 +48,19 @@ namespace AchievementTracker
             _tick = Config.Bind("Server", "RefreshSeconds", 1f, "How often the game data snapshot is rebuilt.");
             var builtIn = new TrackerModule(Logger, _pluginDir);
             _module = new Loaded { Tick = builtIn.Tick, Handle = builtIn.Handle, Dispose = builtIn.Dispose, Name = "built-in" };
+#if DEBUG
             DevAwake();
+#endif
             StartServer();
         }
-
-        // Implemented only in Debug builds, by DevModuleLoader.cs. Release builds compile these calls away.
-        partial void DevAwake();
-        partial void DevUpdate();
-        partial void DevRespond(string path, ref string text);
 
         private string WebRoot => Path.Combine(_pluginDir, "web");
 
         private void Update()
         {
+#if DEBUG
             DevUpdate();
-
+#endif
             var now = Time.unscaledTime;
             if (now < _nextTick) return;
             _nextTick = now + Mathf.Max(0.2f, _tick.Value);
@@ -210,8 +208,11 @@ namespace AchievementTracker
             else if (path.StartsWith("/api/"))
             {
                 var m = _module;
-                DevRespond(path, ref text);
-                text ??= m?.Handle(path, query);
+#if DEBUG
+                text = DevRespond(path) ?? m?.Handle(path, query);
+#else
+                text = m?.Handle(path, query);
+#endif
                 if (text == null)
                 {
                     code = m == null ? 503 : 404;

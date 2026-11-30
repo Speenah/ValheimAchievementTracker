@@ -110,7 +110,7 @@ The manifest's `dependencies` pins a BepInExPack_Valheim version; bump it when a
    - Release builds must not load assemblies at run time: Thunderstore sends any mod that does to manual review.
      CI fails a release zip with any DLL or .bin besides the plugin.
    - Debug builds hot-load `AchievementTracker.Module.dev.bin` in place of the built-in copy (`Host/DevModuleLoader.cs`,
-     all inside `#if DEBUG`, reached through partial methods that Release builds compile away).
+     all inside `#if DEBUG`, as are its calls in `HostPlugin.cs`).
      It polls the file's modified time every 2 s, renames the assembly with Mono.Cecil so every load is unique,
      calls `Assembly.Load(bytes)`, and binds `Tick`, `Handle` and `Dispose` by reflection.
    - Changing the host needs a game restart, so keep it small and generic.
