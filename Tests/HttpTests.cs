@@ -1,3 +1,4 @@
+using System.IO;
 using Xunit;
 
 namespace AchievementTracker.Tests
@@ -5,29 +6,37 @@ namespace AchievementTracker.Tests
     // The web server's request parsing and its checks against other sites and paths outside web\.
     public class HttpTests
     {
-        private const string Root = @"C:\Game\BepInEx\plugins\AchievementTracker\web";
+        private static readonly string Root = Path.GetFullPath(Path.Combine(Path.DirectorySeparatorChar.ToString(), "Game", "BepInEx", "plugins", "AchievementTracker", "web"));
+
+        private static string InRoot(string relative) => Path.Combine(Root, relative.Replace('/', Path.DirectorySeparatorChar));
 
         [Theory]
-        [InlineData("/", Root + @"\index.html")]
-        [InlineData("/app.js", Root + @"\app.js")]
-        [InlineData("/img/a%20b.png", Root + @"\img\a b.png")]
-        [InlineData("/img/../app.js", Root + @"\app.js")]
+        [InlineData("/", "index.html")]
+        [InlineData("/app.js", "app.js")]
+        [InlineData("/img/a%20b.png", "img/a b.png")]
+        [InlineData("/img/../app.js", "app.js")]
         public void StaticFileResolvesInsideTheWebFolder(string url, string expected)
         {
-            Assert.Equal(expected, Http.StaticFile(Root, url));
+            Assert.Equal(InRoot(expected), Http.StaticFile(Root, url));
         }
 
         [Theory]
         [InlineData("/../AchievementTracker.dll")]
         [InlineData("/..%2fAchievementTracker.dll")]
-        [InlineData("/..%5cAchievementTracker.dll")]
         [InlineData("/../web-old/secret.txt")] // a sibling whose name starts with "web"
         [InlineData("/../web")]
         [InlineData("/C:/Windows/win.ini")]
         [InlineData("/index.html::$DATA")]
         [InlineData("/index.html%00.png")]
-        [InlineData("/%5c%5cserver%5cshare%5cx")] // a UNC path
         public void StaticFileRefusesPathsOutsideTheWebFolder(string url)
+        {
+            Assert.Null(Http.StaticFile(Root, url));
+        }
+
+        [WindowsTheory]
+        [InlineData("/..%5cAchievementTracker.dll")]
+        [InlineData("/%5c%5cserver%5cshare%5cx")] // a UNC path
+        public void StaticFileRefusesBackslashPathsOutsideTheWebFolder(string url)
         {
             Assert.Null(Http.StaticFile(Root, url));
         }
@@ -35,7 +44,7 @@ namespace AchievementTracker.Tests
         [Fact]
         public void StaticFileAcceptsARootWithATrailingSeparator()
         {
-            Assert.Equal(Root + @"\app.js", Http.StaticFile(Root + @"\", "/app.js"));
+            Assert.Equal(InRoot("app.js"), Http.StaticFile(Root + Path.DirectorySeparatorChar, "/app.js"));
         }
 
         [Theory]

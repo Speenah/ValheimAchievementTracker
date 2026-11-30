@@ -14,7 +14,7 @@ Thunderstore page, so keep developer docs in CONTRIBUTING.md (not shipped).
                                    # -> dist\AchievementTracker-<version>-dev.zip (for development; never upload it)
 dotnet build Module -c Release     # output stays in Module\bin\Release
 dotnet build Host -c Release
-dotnet test Tests -c Release       # unit tests (xUnit, net48)
+dotnet test Tests -c Release       # unit tests (xUnit, net48; off Windows under Mono)
 node --test                        # page unit tests (Tests/web/*.test.js, Node's built-in runner)
 dotnet tool restore                # once: installs jb from .config/dotnet-tools.json
 dotnet jb inspectcode AchievementTracker.sln -o=<scratch>\inspect.sarif -e=WARNING --no-swea
@@ -54,8 +54,8 @@ UnityEngine.Modules (match "Running under Unity v..." in the log).
 
 CI (`.github/workflows/build.yml`) runs `package.ps1`, a check of the zip layout, the unit tests, ReSharper inspections (failing on any warning)
 and a syntax check of `web/app.js` on every branch push and PR.
-It runs on Windows only. A Linux job was tried and dropped: `dotnet test` no longer runs net48 tests under Mono,
-and with xunit's console runner 7 HttpTests cases failed on Windows-style paths.
+Its unit tests run on Windows only. Off Windows, `dotnet test` swaps its test host for xUnit's console runner under Mono
+(`Tests/MonoTest.targets`, needs `mono-devel`), and skips the `[WindowsTheory]` cases that test Windows path rules.
 It doesn't run on tags.
 Releases come from `.github/workflows/release.yml`: pushing a `vX.Y.Z` tag runs build.yml as a reusable workflow,
 which keeps the zip only then, and a second job publishes a GitHub Release with that zip.

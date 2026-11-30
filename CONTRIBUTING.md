@@ -7,7 +7,7 @@ No game install is needed: the build compiles against NuGet reference packages.
 
 ```powershell
 .\package.ps1                  # -> dist\AchievementTracker-<version>.zip
-dotnet test Tests -c Release   # C# unit tests
+dotnet test Tests -c Release   # C# unit tests (needs Mono off Windows)
 node --test                    # page unit tests (needs Node.js)
 ```
 
