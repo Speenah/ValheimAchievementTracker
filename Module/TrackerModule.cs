@@ -496,6 +496,7 @@ namespace AchievementTracker
             var prof = Game.instance.GetPlayerProfile();
             // Per achievement (Rows.Achievement): values, and raw values where they differ.
             var ach = new List<object[]>();
+            var current = new Dictionary<string, float>();
             foreach (var ar in _achs)
             {
                 var di = (int)ar.A.m_difficultyRequirement;
@@ -508,6 +509,8 @@ namespace AchievementTracker
                     var r = ar.Reqs[i];
                     float v = Value(ps, r), rv = r.Kind == "other" ? v : Value(raw, r);
                     values[i] = v;
+                    if (r.Kind == "stat" && RunningStat.TryGetValue(r.Stat, out var run))
+                        current[r.Key] = ps.m_stats.TryGetValue(run, out var now) ? now : 0f;
                     // Exact on purpose: the page wants every req whose raw stat differs, and a tolerance would hide small ones.
                     // ReSharper disable once CompareOfFloatsByEqualityOperator
                     if (rv != v) diffs[i] = rv;
@@ -549,6 +552,7 @@ namespace AchievementTracker
                     CheatedItem: Safe(() => player.GetInventory().AnyCheatedItem(), false),
                     Modded: Game.isModded),
                 Ach: ach,
+                Current: current,
                 Inv: inv,
                 Stations: Stations(player),
                 Avail: _avail,
@@ -558,6 +562,12 @@ namespace AchievementTracker
                 Perf: new Perf(TickMs: (float)_lastTickMs, MaxTickMs: (float)_maxTickMs, CatalogMs: (float)_catalogMs,
                     AvailMs: (float)_availMs, Bytes: _stateJson.Length)));
         }
+
+        // Best-ever stats and the running stat they keep the maximum of, so the page can show where the current run stands.
+        private static readonly Dictionary<PlayerStatType, PlayerStatType> RunningStat = new()
+        {
+            [PlayerStatType.ConsecutiveDaysSurvivedMax] = PlayerStatType.ConsecutiveDaysSurvived,
+        };
 
         private static float Value(PlayerProfile.PlayerStats ps, Req r)
         {
