@@ -15,10 +15,12 @@ node --test                    # page unit tests (needs Node.js)
 
 - `Host/`: the actual BepInEx plugin.
   - Designed to change rarely to avoid restarting the game during development.
-  - Runs a small web server on localhost and loads the Module.
-- `Module/`, shipped as `AchievementTracker.Module.bin`:
+  - Runs a small web server on localhost and runs the Module, which is compiled into it.
+- `Module/`, compiled into the Host DLL:
   - Reads achievements, recipes, inventory and nearby stations from the game, and serves them as JSON to the web page.
-  - Hot-reloaded when the file changes, so no restart is needed.
+  - For development, `.\package.ps1 -Dev` makes a Debug zip that also has it as `AchievementTracker.Module.dev.bin`.
+    The Debug host loads that file instead and reloads it when it changes, so module changes need no restart.
+    Release builds load nothing at run time.
 - `web/`: plain HTML, CSS and JavaScript.
   - Presents requirements, routes, biomes and what you can craft now.
 - `Tests/`: automated unit tests.

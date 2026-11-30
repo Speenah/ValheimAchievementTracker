@@ -9,8 +9,10 @@ Thunderstore page, so keep developer docs in CONTRIBUTING.md (not shipped).
 ## Commands
 
 ```powershell
-.\package.ps1                      # builds Host + Module (Release) -> dist\AchievementTracker-<version>.zip
-dotnet build Module -c Release     # compile check only; output stays in Module\bin\Release
+.\package.ps1                      # builds Host (Release) -> dist\AchievementTracker-<version>.zip
+.\package.ps1 -Dev                 # Debug build with hot reload, plus Module as AchievementTracker.Module.dev.bin
+                                   # -> dist\AchievementTracker-<version>-dev.zip (for development; never upload it)
+dotnet build Module -c Release     # output stays in Module\bin\Release
 dotnet build Host -c Release
 dotnet test Tests -c Release       # unit tests (xUnit, net48)
 node --test                        # page unit tests (Tests/web/*.test.js, Node's built-in runner)
@@ -39,13 +41,15 @@ set `catalog` and `state` to small hand-made values, and call the page's functio
 
 Verify a change against the running game too:
 open `http://localhost:8787/` in a browser and inspect `/api/state`, `/api/catalog` and `/api/host`.
-The game log is `BepInEx\LogOutput.log` in the game folder ("Loaded tracker module #N", "Catalog vN: ...").
+The game log is `BepInEx\LogOutput.log` in the game folder ("Catalog vN: ...", and "Loaded tracker module #N" on Debug hot reloads).
 
 The builds need no game install: they compile against NuGet reference packages (`NuGet.config` adds
-BepInEx's feed). `Directory.Build.props` has BepInEx.BaseLib and UnityEngine.Modules, Host has Mono.Cecil 0.10.4
+BepInEx's feed). `Directory.Build.props` has BepInEx.BaseLib and UnityEngine.Modules, Host has Mono.Cecil 0.10.4 (Debug only)
 (the version in `BepInEx\core`),
 and Module has Newtonsoft.Json 13.0.2 (the game's copy in `valheim_Data\Managed`)
-and `Digitalroot.Valheim.Common.References` (stripped, publicized game assemblies; its release notes name the game version). After a game update, bump that package and
+and `Digitalroot.Valheim.Common.References` (stripped, publicized game assemblies; its release notes name the game version).
+Host has the module's references too, since it compiles the module's sources.
+After a game update, bump that package and
 UnityEngine.Modules (match "Running under Unity v..." in the log).
 
 CI (`.github/workflows/build.yml`) runs `package.ps1`, a check of the zip layout, the unit tests, ReSharper inspections (failing on any warning)
@@ -60,7 +64,7 @@ compilation shows up as a failing build.
 A green build doesn't prove the mod works on the new game version: check it in game too.
 
 Endpoints: `/api/catalog`, `/api/state`, `/api/host` (module loaded, load count, last error), `/api/reload`
-(reload the module now) and `/api/rebuild` (force a catalog rebuild).
+(Debug builds: reload the module now) and `/api/rebuild` (force a catalog rebuild).
 The log line "Mod-added requirements: N (...)" shows the mod scan's result and time.
 
 Decompile game or mod types to check behavior with `ilspycmd -t <Type> <dll> -o <dir>`
@@ -76,7 +80,8 @@ Don't add copy-to-plugins build steps.
 Mod managers usually can't deploy while the game is running.
 You may install the zip by hand instead: extract it and copy the changed files from `plugins\AchievementTracker\` into the installed mod folder.
 Do it only in a way that a later reinstall through the mod manager overwrites completely.
-The module and page hot-reload; the host DLL needs a game restart.
+The page hot-reloads. With a `-dev` zip installed, so does the module (copy in a new `AchievementTracker.Module.dev.bin`);
+the host DLL needs a game restart, and so does switching between a release and a `-dev` install.
 Mod managers that deploy with hard links (Vortex does) share those files with their staging folder,
 so delete a file before copying its replacement in, or the copy also rewrites the staged one.
 
@@ -101,12 +106,17 @@ The manifest's `dependencies` pins a BepInExPack_Valheim version; bump it when a
      `Host: localhost` with "Invalid host".
    - It serves `web\` from disk on every request.
    - Request parsing and the path, Host and cross-site checks are in `Host/Http.cs`, which has no Unity types, so it has unit tests.
-   - It hot-loads the logic module. It polls the file's modified time every 2 s, renames the assembly with
-     Mono.Cecil so every load is unique, calls `Assembly.Load(bytes)`, and binds `Tick`, `Handle` and `Dispose`
-     by reflection.
+   - It compiles in the module's sources (`Host.csproj` links `Module/*.cs`), so releases ship one DLL and run that built-in copy.
+   - Release builds must not load assemblies at run time: Thunderstore sends any mod that does to manual review.
+     CI fails a release zip with any DLL or .bin besides the plugin.
+   - Debug builds hot-load `AchievementTracker.Module.dev.bin` in place of the built-in copy (`Host/DevModuleLoader.cs`,
+     all inside `#if DEBUG`, reached through partial methods that Release builds compile away).
+     It polls the file's modified time every 2 s, renames the assembly with Mono.Cecil so every load is unique,
+     calls `Assembly.Load(bytes)`, and binds `Tick`, `Handle` and `Dispose` by reflection.
    - Changing the host needs a game restart, so keep it small and generic.
-2. **Module** (`Module/*.cs`, shipped as `AchievementTracker.Module.bin`): it's named `.bin` so the BepInEx
-   chainloader skips it. Hot-reloaded, so no restart.
+2. **Module** (`Module/*.cs`): built into the host DLL, and by `Module.csproj` as `AchievementTracker.Module.dev.bin`
+   for Debug hot reload (named `.bin` so the BepInEx chainloader skips it).
+   - It must not reference Host code, so `Module.csproj` builds on its own. Tests reference only Host, which already contains it.
    - `Tick()` runs on the Unity main thread and does all game access.
    - `Handle()` runs on the HTTP thread and may only return prebuilt JSON strings.
    - Never add Harmony patches here: they stack up on every reload.
