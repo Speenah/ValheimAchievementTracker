@@ -89,7 +89,9 @@ jobs:
     if: ${{ !failure() && !cancelled() }}
     runs-on: ubuntu-latest
     environment: nexus
-    permissions: {}
+    permissions:
+      # Reads the release notes for the changelog.
+      contents: read
     steps:
       - uses: actions/download-artifact@v8
         with:
@@ -103,6 +105,28 @@ jobs:
         run: |
           echo "path=$(ls dist/*.zip)" >> "$GITHUB_OUTPUT"
           echo "version=${TAG#v}" >> "$GITHUB_OUTPUT"
+
+      # The Mod Features and Bug Fixes lines of the release notes, as plain PR titles.
+      # Repo and CI and Other changes don't affect players, so they stay off Nexus.
+      - name: Changelog from release notes
+        id: changelog
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ needs.tag.outputs.tag || github.ref_name }}
+        run: |
+          gh release view "$TAG" --json body --jq .body > notes.md
+          # Keeps "* Title by @user in https://...pull/N" lines under those two headings, as just the title.
+          # Only below "## What's Changed", so notes typed into the Run workflow form are left out.
+          awk '
+            /^## What.s Changed/ { generated = 1; next }
+            /^### / { keep = generated && ($0 == "### Mod Features" || $0 == "### Bug Fixes"); next }
+            /^## |^\*\*Full Changelog/ { keep = 0 }
+            keep && /^\* / { sub(/^\* /, ""); sub(/ by @[^ ]+ in https:[^ ]+$/, ""); print }
+          ' notes.md > changelog.txt
+          cat changelog.txt
+          # Multi-line output; empty when the release has no feature or bug PRs, and then no changelog is sent.
+          { echo 'text<<CHANGELOG_EOF'; cat changelog.txt; echo 'CHANGELOG_EOF'; } >> "$GITHUB_OUTPUT"
 
       # Nexus's own action, still in beta. Pinned by commit because its tags can be moved.
       # Source: https://github.com/Nexus-Mods/upload-action
@@ -118,3 +142,5 @@ jobs:
           update_mod_version: true
           # Old versions move to the Archived files section, so Main files only lists the latest.
           archive_existing_version: true
+          mod_id: 5077
+          changelog: ${{ steps.changelog.outputs.text }}
