@@ -4,6 +4,8 @@ name: Release
 # - Push a vX.Y.Z tag: the tag as title, generated notes.
 # - Run workflow (Actions tab): tags the chosen branch's commit, with an optional title and notes.
 # The build takes its version from the tag (MinVer), so the tag is the only place a version is set.
+# After the GitHub Release, each mod store gets the same zip from its own job, side by side.
+# A tag push uploads to every store; the Run workflow form has a checkbox per store to skip one.
 on:
   push:
     tags: ['v*']
@@ -18,6 +20,10 @@ on:
       notes:
         description: 'Notes shown above the generated release notes (Markdown, \n for a new line)'
         required: false
+      is_nexus:
+        description: 'Upload to Nexus Mods'
+        type: boolean
+        default: true
 
 jobs:
   # Run workflow only. A tag pushed with the workflow token starts no other workflow, so this doesn't release twice.
@@ -80,3 +86,41 @@ jobs:
           notes="${NOTES//\\n/$'\n'}"
           # gh puts --notes above the generated notes.
           gh release create "$TAG" dist/*.zip --verify-tag --title "$title" --notes "$notes" --generate-notes
+
+  # A new version of the existing main file on https://www.nexusmods.com/valheim/mods/5077.
+  # The key and file ID live in the nexus environment, which only v* tags can use (Settings > Environments).
+  nexus:
+    needs: [tag, release]
+    # A tag push has no form, so its inputs are empty: upload unless the form's checkbox was cleared.
+    if: ${{ !failure() && !cancelled() && (github.event_name == 'push' || inputs.is_nexus) }}
+    runs-on: ubuntu-latest
+    environment: nexus
+    permissions: {}
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: zip
+          path: dist
+
+      - name: Find zip and version
+        id: zip
+        env:
+          TAG: ${{ needs.tag.outputs.tag || github.ref_name }}
+        run: |
+          echo "path=$(ls dist/*.zip)" >> "$GITHUB_OUTPUT"
+          echo "version=${TAG#v}" >> "$GITHUB_OUTPUT"
+
+      # Nexus's own action, still in beta. Pinned by commit because its tags can be moved.
+      # Source: https://github.com/Nexus-Mods/upload-action
+      - name: Upload to Nexus Mods
+        uses: Nexus-Mods/upload-action@98532f7670c27cbecc78fae03fa3e278147827e2 # v1.0.0-beta.11
+        with:
+          api_key: ${{ secrets.NEXUS_API_KEY }}
+          file_id: ${{ vars.NEXUS_FILE_ID }}
+          filename: ${{ steps.zip.outputs.path }}
+          version: ${{ steps.zip.outputs.version }}
+          display_name: Achievement Tracker
+          # Without this the mod page keeps showing the previous version.
+          update_mod_version: true
+          # Old versions move to the Archived files section, so Main files only lists the latest.
+          archive_existing_version: true
