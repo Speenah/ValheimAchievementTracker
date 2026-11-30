@@ -56,7 +56,7 @@ function loadApp() {
 function emptyCatalog() {
   return {
     v: 1, achievements: [], modded: {}, recipes: {}, itemInfo: {}, cook: [], ferment: [], smelt: [], drops: {},
-    pickables: {}, creatures: {}, fishBiomes: {}, treeBiomes: {}, pieces: {}, names: {},
+    pickables: {}, creatures: {}, fishBiomes: {}, fishBaits: {}, treeBiomes: {}, pieces: {}, names: {},
   };
 }
 

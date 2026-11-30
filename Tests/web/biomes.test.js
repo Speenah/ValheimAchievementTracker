@@ -96,6 +96,19 @@ test('pickable requirements use fish biomes, then FISH_FALLBACK', () => {
   assert.deepEqual(biomesOf(page, ['pickable', 'Mushroom', 1, 0, 0, '$t_mushroom']), []);
 });
 
+test('fish cards show the bait after the biome, likeliest first, and other cards show none', () => {
+  const page = pageWith({
+    fishBiomes: { '$t_fish1': SWAMP },
+    fishBaits: { '$t_fish1': ['$t_bait_swamp', '$t_bait'] },
+    names: { '$t_fish1': 'Trollfish', '$t_bait_swamp': 'Stingy fishing bait', '$t_bait': 'Fishing bait' },
+  });
+  page.setState({});
+  const card = (r) => page.run('reqCard({ i: 0, diff: "Any", biomes: [reqBiomes(__r)] }, { r: __r, i: 0, have: 0, ok: false })', { __r: r });
+  const chips = (html) => [...html.matchAll(/<span class="biome( bait)?"[^>]*>([^<]*)</g)].map((m) => (m[1] ? 'bait: ' : '') + m[2]);
+  assert.deepEqual(chips(card(['pickable', 'Fish1', 1, 0, 0, '$t_fish1'])), ['Swamp', 'bait: Stingy fishing bait', 'bait: Fishing bait']);
+  assert.deepEqual(chips(card(['pickable', 'Mushroom', 1, 0, 0, '$t_mushroom'])), []);
+});
+
 test('pickup requirements for an item you can make are anywhere, even if creatures drop it', () => {
   const page = pageWith({
     creatures: { Troll: row('$t_troll', 'Troll', FOREST) },
