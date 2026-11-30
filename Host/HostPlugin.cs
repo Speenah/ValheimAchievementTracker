@@ -14,6 +14,8 @@ using UnityEngine;
 namespace AchievementTracker
 {
     [BepInPlugin(Guid, "Achievement Tracker", BuildInfo.Version)]
+    // DevModuleLoader.cs adds the other part in Debug builds only.
+    // ReSharper disable once PartialTypeWithSinglePart
     public partial class HostPlugin : BaseUnityPlugin
     {
         public const string Guid = "speenah.achievementtracker";
