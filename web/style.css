@@ -140,7 +140,6 @@ input[type=search] {
 .rc { font-size: 11px; color: var(--good); }
 .avail-line { font-size: 12px; color: var(--muted); margin: -2px 0 10px; }
 .avail-line b { color: var(--good); }
-.hidden-note { font-size: 12px; margin: -4px 0 8px; }
 .btn.small { padding: 2px 10px; font-size: 12px; }
 .req-val { margin-left: auto; font-variant-numeric: tabular-nums; color: var(--muted); }
 .met .req-val { color: var(--good); }
