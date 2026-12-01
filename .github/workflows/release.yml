@@ -137,3 +137,43 @@ jobs:
           CHANGELOG: ${{ steps.nexus.outputs.changelog }}
         with:
           script: await require('./.github/scripts/nexus.js').addChangelog({ core })
+
+  thunderstore:
+    needs: release
+    runs-on: ubuntu-latest
+    environment: thunderstore
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            .config/dotnet-tools.json
+            .github/scripts
+            thunderstore.toml
+          sparse-checkout-cone-mode: false
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 8.0.x
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: zip
+          path: dist
+
+      - name: Check what Thunderstore already has
+        id: thunderstore
+        uses: actions/github-script@v9
+        env:
+          THUNDERSTORE_NAMESPACE: Speenah
+          THUNDERSTORE_NAME: AchievementTracker
+          TAG: ${{ github.ref_name }}
+        with:
+          script: await require('./.github/scripts/thunderstore.js').check({ core })
+
+      - name: Upload to Thunderstore
+        if: steps.thunderstore.outputs.is_uploaded != 'true'
+        env:
+          TCLI_AUTH_TOKEN: ${{ secrets.THUNDERSTORE_TOKEN }}
+        run: dotnet tool restore && dotnet tcli publish --file dist/*.zip
