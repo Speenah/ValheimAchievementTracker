@@ -17,7 +17,10 @@ dotnet build Host -c Debug -t:Package
 dotnet build Module -c Release     # output stays in Module\bin\Release
 dotnet build Host -c Release
 dotnet test Tests -c Release       # unit tests (xUnit, net48; off Windows under Mono)
-node --test                        # page unit tests (Tests/web/*.test.js, Node's built-in runner)
+cd web; npm ci                     # once, and after package-lock.json changes (the Package target runs it too)
+npm test                           # page unit tests (web/tests/*.test.ts, Vitest)
+npm run check                      # page type check (tsc)
+npm run dev                        # page dev server with hot reload on http://localhost:5173/, /api passed to the game on 8787
 dotnet tool restore                # once: installs jb from .config/dotnet-tools.json
 dotnet jb inspectcode AchievementTracker.sln -o=<scratch>\inspect.sarif -e=WARNING --no-swea
                                    # ReSharper inspections, the same ones Rider shows (SARIF output)
@@ -31,15 +34,15 @@ The repo is kept at zero warnings; hints and suggestions are fine to leave.
 Suppress a false positive with a scoped `// ReSharper disable <Id>` comment that says why.
 The jb version is pinned at 2026.2.x because 2026.3 needs the .NET 10 SDK.
 inspectcode exits 0 even when it finds something, so a script has to check its SARIF output.
-Page code has no linter.
+The page is TypeScript; `npm run check` is its type check, and it has no other linter.
 The unit tests run outside the game, and no game code can run there:
 the Valheim reference package holds reference assemblies only, so touching a game type fails to load.
 Logic worth testing takes plain inputs (records, strings, numbers), and a thin adapter in the module fills them from game objects.
 Fakes are fine when they let a test exercise real mod logic.
 A test that only checks a fake returns what it was given is not worth writing.
 Game enum values still compile into a test as constants, so a test can compare them with numbers the page hard-codes.
-The page tests load `web/app.js` unchanged into a Node VM with a stubbed DOM (`Tests/web/harness.js`),
-set `catalog` and `state` to small hand-made values, and call the page's functions.
+The page tests import the page's modules, set the catalog and state to small hand-made values (`web/tests/page.ts`),
+and call the page's functions.
 
 Verify a change against the running game too:
 open `http://localhost:8787/` in a browser and inspect `/api/state`, `/api/catalog` and `/api/host`.
@@ -55,7 +58,7 @@ After a game update, bump that package and
 UnityEngine.Modules (match "Running under Unity v..." in the log).
 
 CI (`.github/workflows/build.yml`) runs the Package target, a check of the zip layout, the unit tests, ReSharper inspections (failing on any warning)
-and a syntax check of `web/app.js` on every branch push and PR.
+and the page's type check and tests on every branch push and PR.
 Its unit tests run on Windows only. Off Windows, `dotnet test` swaps its test host for xUnit's console runner under Mono
 (`Tests/MonoTest.targets`, needs `mono-devel`), and skips the `[WindowsTheory]` cases that test Windows path rules.
 It doesn't run on tags.
@@ -85,19 +88,20 @@ Don't add copy-to-plugins build steps.
 Mod managers usually can't deploy while the game is running.
 You may install the zip by hand instead: extract it and copy the changed files from `plugins\AchievementTracker\` into the installed mod folder.
 Do it only in a way that a later reinstall through the mod manager overwrites completely.
-The page hot-reloads. With a `-dev` zip installed, so does the module (copy in a new `AchievementTracker.Module.dev.bin`);
+The installed page reloads from disk on F5. With a `-dev` zip installed, so does the module (copy in a new `AchievementTracker.Module.dev.bin`);
 the host DLL needs a game restart, and so does switching between a release and a `-dev` install.
 Mod managers that deploy with hard links (Vortex does) share those files with their staging folder,
 so delete a file before copying its replacement in, or the copy also rewrites the staged one.
 
 When a change touches `web/`, tell the user that open browser tabs need a reload (F5) to pick it up.
+For page work, `npm run dev` in `web/` serves the source with hot module reload and passes `/api` to the running game, so nothing needs installing.
 The version comes only from git tags, through MinVer (`Directory.Build.props`): never write a version into the code.
 The tagged commit builds as X.Y.Z, and N commits after it as X.Y.(Z+1)-alpha.0.N; with no tags, or no git, it's 0.0.0-alpha.0.
 To release, tag the commit `vX.Y.Z` and push the tag.
 `[BepInPlugin]` uses `BuildInfo.Version`, which Host.csproj generates into `obj\` with Major.Minor.Patch only,
 because BepInEx parses it as `System.Version`. The Package target names the zip from MinVer's full version.
 One zip serves Thunderstore, Nexus/Vortex and manual installs. It uses Thunderstore's layout:
-`manifest.json` (written by the Package target), `icon.png` (256x256, copied from `web/icon.png`, which is also the page's favicon), `README.md` and `LICENSE` at the root,
+`manifest.json` (written by the Package target), `icon.png` (256x256, copied from `web/public/icon.png`, which is also the page's favicon), `README.md` and `LICENSE` at the root,
 and the mod under `plugins/AchievementTracker/`. Entry names use forward slashes.
 Packaging is MSBuild only (`Package.targets`, imported by Host.csproj), so it runs the same on Windows and Linux.
 The manifest's `dependencies` pins a BepInExPack_Valheim version; bump it when a new pack is needed.
@@ -133,12 +137,16 @@ The manifest's `dependencies` pins a BepInExPack_Valheim version; bump it when a
      The output's shape is declared as records in Catalog.cs and State.cs
      (plus StationInfo.cs, AvailabilityInfo.cs and KnownRecipes.cs, which State references).
      Compact rows the page reads by position stay `object[]`, built only by `Module/Rows.cs`.
-     `Tests/fixtures/rows.json` has a sample of each row: the C# tests check the module writes it, and the page tests check app.js reads it.
+     `Tests/fixtures/rows.json` has a sample of each row: the C# tests check the module writes it, and the page tests check the page reads it.
+     `web/src/lib/types.ts` mirrors these records for the page: change both together.
      Don't bundle a JSON library: it would clash with the game's copy.
-3. **Page** (`web/app.js`, `index.html`, `style.css`): all presentation and derivation logic.
+3. **Page** (`web/`, TypeScript built by Vite into `web/dist`, which the Package target zips): all presentation and derivation logic.
+   - `src/lib/` holds the logic, with no DOM: progress, biomes, categories, crafting readiness, and the hand-maintained tables.
+     `src/render/` turns it into HTML, and `src/main.ts` polls the API and handles clicks.
+   - The built page carries a Content-Security-Policy meta tag (`vite.config.ts`): scripts and styles only from the page itself.
    - The module exports raw game data, and the page derives requirements, routes, categories, biomes and
      readiness. Prefer page-only changes.
-   - `setHtml` only writes to the DOM when the content changed. Keep that: re-rendering every second used
+   - `setHtml` (main.ts) only writes to the DOM when the content changed. Keep that: re-rendering every second used
      to swallow clicks.
 
 ### Data flow
@@ -182,18 +190,18 @@ The manifest's `dependencies` pins a BepInExPack_Valheim version; bump it when a
 - On a server, cooked or forged output is credited to the station's ZDO owner, not to whoever takes it off.
   The station panel shows the owner. Ownership (`ZDOMan.ReleaseNearbyZDOS`): a new piece belongs to whoever
   placed it, and passes to another nearby player only when the owner leaves range or disconnects.
-- Creature biomes come from the zone spawn lists, plus `LOCATION_SPAWNS` in app.js for creatures that spawn in
+- Creature biomes come from the zone spawn lists, plus `LOCATION_SPAWNS` in `web/src/lib/tables.ts` for creatures that spawn in
   locations and dungeons. It's maintained by hand: location and dungeon prefabs are soft references, and
   loading them all to read their spawners takes over a minute, which is too slow to do at startup.
   Raid events are flagged for every biome, so only their names are used, and only for creatures with no other spawn.
-  `CREATURE_OVERRIDES` in app.js covers summons, quest creatures and the Kall fight's Aspects.
+  `CREATURE_OVERRIDES` there covers summons, quest creatures and the Kall fight's Aspects.
   Spawners gated by a `defeated_*` global key or a persistent event (Seekers everywhere after the Queen,
   Fimbulvinter) only count for creatures that have no other spawn; otherwise every post-boss creature looks
   multi-biome.
-- The By-biome list (`reqBiomes` in app.js) puts each requirement in one biome, "Multiple biomes" or "Anywhere".
+- The By-biome list (`reqBiomes` in `web/src/lib/biomes.ts`) puts each requirement in one biome, "Multiple biomes" or "Anywhere".
   Kills use creature biomes, trophies their droppers' biomes, fish `fishBiomes`, tree stats `treeBiomes`
-  (`TreeBase.m_treeStatType` of zone vegetation), and other stats the `STAT_BIOMES` table in app.js.
-- Item categories recreate My Little UI's craft sort rules (`CATEGORY_RULES` in app.js) without depending
+  (`TreeBase.m_treeStatType` of zone vegetation), and other stats the `STAT_BIOMES` table.
+- Item categories recreate My Little UI's craft sort rules (`CATEGORY_RULES` in `web/src/lib/categories.ts`) without depending
   on that mod.
 
 ## Repo conventions
