@@ -1,0 +1,13 @@
+# Read by tcli (dotnet tcli publish) when the release workflow uploads the zip to Thunderstore.
+[config]
+schemaVersion = "0.0.1"
+
+[package]
+namespace = "Speenah"
+name = "AchievementTracker"
+
+[publish]
+communities = ["valheim"]
+
+[publish.categories]
+valheim = ["client-side", "utility"]

@@ -147,26 +147,29 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          sparse-checkout: .github/scripts
+          sparse-checkout: |
+            .config/dotnet-tools.json
+            thunderstore.toml
+          sparse-checkout-cone-mode: false
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 8.0.x
 
       - uses: actions/download-artifact@v8
         with:
           name: zip
           path: dist
 
-      - name: Find zip
-        id: zip
-        run: echo "path=$(ls dist/*.zip)" >> "$GITHUB_OUTPUT"
-
-      # Skips the upload when Thunderstore already has this version, so the job is safe to re-run.
-      # Categories are copied from the current listing, so set them on the Thunderstore page.
-      - name: Upload to Thunderstore
-        uses: actions/github-script@v9
+      # 200 means Thunderstore already has this version, so a re-run skips the upload.
+      - name: Check what Thunderstore already has
+        id: thunderstore
         env:
-          THUNDERSTORE_TOKEN: ${{ secrets.THUNDERSTORE_TOKEN }}
-          THUNDERSTORE_TEAM: Speenah
-          THUNDERSTORE_PACKAGE: AchievementTracker
           TAG: ${{ github.ref_name }}
-          ZIP: ${{ steps.zip.outputs.path }}
-        with:
-          script: await require('./.github/scripts/thunderstore.js').publish({ core })
+        run: echo "status=$(curl -s -o /dev/null -w '%{http_code}' "https://thunderstore.io/api/experimental/package/Speenah/AchievementTracker/${TAG#v}/")" >> "$GITHUB_OUTPUT"
+
+      - name: Upload to Thunderstore
+        if: steps.thunderstore.outputs.status != '200'
+        env:
+          TCLI_AUTH_TOKEN: ${{ secrets.THUNDERSTORE_TOKEN }}
+        run: dotnet tool restore && dotnet tcli publish --file dist/*.zip

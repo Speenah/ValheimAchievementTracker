@@ -61,8 +61,9 @@ Its unit tests run on Windows only. Off Windows, `dotnet test` swaps its test ho
 It doesn't run on tags.
 Releases come from `.github/workflows/release.yml`: pushing a `vX.Y.Z` tag runs build.yml as a reusable workflow,
 which keeps the zip only then, and a second job publishes a GitHub Release with that zip.
-Then the `nexus` and `thunderstore` jobs upload it to both stores (`.github/scripts/`); each skips a version the store already has, so they're safe to re-run.
-The Thunderstore upload needs `THUNDERSTORE_TOKEN` (a team service account token) in the `thunderstore` environment, and reuses the categories set on the Thunderstore page.
+Then the `nexus` and `thunderstore` jobs upload it to both stores; each skips a version the store already has, so they're safe to re-run.
+Thunderstore uploads go through `tcli` (a local dotnet tool) with `thunderstore.toml` (keep its categories matching the Thunderstore page),
+and need `THUNDERSTORE_TOKEN` (a team service account token) in the `thunderstore` environment.
 Dependabot opens a PR when the Valheim reference package updates, so a game update that breaks
 compilation shows up as a failing build.
 A green build doesn't prove the mod works on the new game version: check it in game too.
