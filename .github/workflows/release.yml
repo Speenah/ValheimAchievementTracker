@@ -137,3 +137,36 @@ jobs:
           CHANGELOG: ${{ steps.nexus.outputs.changelog }}
         with:
           script: await require('./.github/scripts/nexus.js').addChangelog({ core })
+
+  thunderstore:
+    needs: release
+    runs-on: ubuntu-latest
+    environment: thunderstore
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: .github/scripts
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: zip
+          path: dist
+
+      - name: Find zip
+        id: zip
+        run: echo "path=$(ls dist/*.zip)" >> "$GITHUB_OUTPUT"
+
+      # Skips the upload when Thunderstore already has this version, so the job is safe to re-run.
+      # Categories are copied from the current listing, so set them on the Thunderstore page.
+      - name: Upload to Thunderstore
+        uses: actions/github-script@v9
+        env:
+          THUNDERSTORE_TOKEN: ${{ secrets.THUNDERSTORE_TOKEN }}
+          THUNDERSTORE_TEAM: Speenah
+          THUNDERSTORE_PACKAGE: AchievementTracker
+          TAG: ${{ github.ref_name }}
+          ZIP: ${{ steps.zip.outputs.path }}
+        with:
+          script: await require('./.github/scripts/thunderstore.js').publish({ core })
