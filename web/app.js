@@ -748,7 +748,9 @@ function groupOf(r, mode = groupBy, route) {
 }
 
 function groupControls(list) {
-  const hideBtn = state.avail && list.some((x) => isMakeable(x.r)) ? '<button class="btn small' + (hideUncraftable ? ' on' : '') + '" data-act="hideUncraftable" title="Move items you lack the materials for (counting nearby chests) into a Not craftable section">Hide not craftable</button>' : '';
+  const hideBtn = !list.some((x) => isMakeable(x.r)) ? ''
+    : !state.avail ? '<button class="btn small" disabled title="Equip a hammer/cultivator or stand at a workstation first, so the game can count your materials">Hide not craftable</button>'
+      : '<button class="btn small' + (hideUncraftable ? ' on' : '') + '" data-act="hideUncraftable" title="Move items you lack the materials for (counting nearby chests) into a Not craftable section">Hide not craftable</button>';
   if (list.length < 2) return hideBtn ? '<span class="grp-ctl">' + hideBtn + '</span>' : '';
   return '<span class="grp-ctl">' +
     '<span class="seg small"><button data-group="station" class="' + (groupBy === 'station' ? 'on' : '') + '">By station</button>' +

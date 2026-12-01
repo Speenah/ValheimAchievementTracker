@@ -191,3 +191,8 @@ test('the not craftable toggle shows even when one item is left', () => {
   const page = pageWithCraft({ avail: { items: { '$item_sword': [false, false, true, [], 3] }, pieces: {} } });
   assert.match(page.run('groupControls([{ r: __r }])', { __r: SWORD }), /data-act="hideUncraftable"/);
 });
+
+test('before the game has counted materials, the not craftable toggle shows disabled', () => {
+  const page = pageWithCraft({});
+  assert.match(page.run('groupControls([{ r: __r }])', { __r: SWORD }), /<button class="btn small" disabled title="Equip/);
+});
