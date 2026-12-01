@@ -86,6 +86,10 @@ jobs:
       contents: read
       pull-requests: read
     steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: .github/scripts
+
       - uses: actions/download-artifact@v8
         with:
           name: zip
@@ -99,45 +103,16 @@ jobs:
           echo "path=$(ls dist/*.zip)" >> "$GITHUB_OUTPUT"
           echo "version=${TAG#v}" >> "$GITHUB_OUTPUT"
 
-      - name: Changelog from PR titles
-        id: changelog
-        env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
-          TAG: ${{ github.ref_name }}
-        run: |
-          previous=$(gh release list --json tagName -q '.[1].tagName')
-          # PRs are squash merged, so each commit between the two tags is one PR.
-          for sha in $(gh api "repos/$GH_REPO/compare/$previous...$TAG" --jq '.commits[].sha'); do
-            gh api "repos/$GH_REPO/commits/$sha/pulls" --jq '.[] | select(any(.labels[].name; . == "feature" or . == "bug")) | .title'
-          done > changelog.txt
-          cat changelog.txt
-          { echo 'text<<CHANGELOG_EOF'; cat changelog.txt; echo 'CHANGELOG_EOF'; } >> "$GITHUB_OUTPUT"
-
       - name: Check what Nexus Mods already has
         id: nexus
+        uses: actions/github-script@v9
         env:
           NEXUS_API_KEY: ${{ secrets.NEXUS_API_KEY }}
-          FILE_ID: ${{ vars.NEXUS_FILE_ID }}
-          MOD_ID: ${{ vars.NEXUS_MOD_ID }}
+          NEXUS_FILE_ID: ${{ vars.NEXUS_FILE_ID }}
+          NEXUS_MOD_ID: ${{ vars.NEXUS_MOD_ID }}
           VERSION: ${{ steps.zip.outputs.version }}
-        run: |
-          api() { curl -sS --fail-with-body -H "apikey: $NEXUS_API_KEY" "https://api.nexusmods.com/v3$1"; }
-          is_uploaded=$(api "/mod-files/$FILE_ID/versions" | jq --arg v "$VERSION" 'any(.data.versions[]; .version == $v)')
-          is_changelog_added=false
-          page=1
-          while :; do
-            response=$(api "/mods/$MOD_ID/changelogs?page=$page&page_size=50")
-            if jq -e --arg v "$VERSION" 'any(.data[]; .version == $v and (.entries | length > 0))' <<< "$response" > /dev/null; then
-              is_changelog_added=true
-              break
-            fi
-            jq -e '.meta.page * .meta.page_size < .meta.total_count' <<< "$response" > /dev/null || break
-            page=$((page + 1))
-          done
-          echo "Version $VERSION uploaded: $is_uploaded, changelog added: $is_changelog_added"
-          echo "is_uploaded=$is_uploaded" >> "$GITHUB_OUTPUT"
-          echo "is_changelog_added=$is_changelog_added" >> "$GITHUB_OUTPUT"
+        with:
+          script: await require('./.github/scripts/nexus.js').check({ github, context, core })
 
       # Pinned by commit because its tags can be moved.
       - name: Upload to Nexus Mods
@@ -153,12 +128,12 @@ jobs:
           archive_existing_version: true
 
       - name: Add changelog on Nexus Mods
-        if: steps.changelog.outputs.text != '' && steps.nexus.outputs.is_changelog_added != 'true'
+        if: steps.nexus.outputs.changelog != '' && steps.nexus.outputs.is_changelog_added != 'true'
+        uses: actions/github-script@v9
         env:
           NEXUS_API_KEY: ${{ secrets.NEXUS_API_KEY }}
-          MOD_ID: ${{ vars.NEXUS_MOD_ID }}
+          NEXUS_MOD_ID: ${{ vars.NEXUS_MOD_ID }}
           VERSION: ${{ steps.zip.outputs.version }}
-        run: |
-          jq -n --arg version "$VERSION" --rawfile changelog changelog.txt '{version: $version, changelog: ($changelog | rtrimstr("\n"))}' |
-            curl -sS --fail-with-body -X POST -H "apikey: $NEXUS_API_KEY" -H "Content-Type: application/json" --data @- \
-              "https://api.nexusmods.com/v3/mods/$MOD_ID/changelogs"
+          CHANGELOG: ${{ steps.nexus.outputs.changelog }}
+        with:
+          script: await require('./.github/scripts/nexus.js').addChangelog({ core })
