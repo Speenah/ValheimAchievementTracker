@@ -114,8 +114,34 @@ jobs:
           cat changelog.txt
           { echo 'text<<CHANGELOG_EOF'; cat changelog.txt; echo 'CHANGELOG_EOF'; } >> "$GITHUB_OUTPUT"
 
+      - name: Check what Nexus Mods already has
+        id: nexus
+        env:
+          NEXUS_API_KEY: ${{ secrets.NEXUS_API_KEY }}
+          FILE_ID: ${{ vars.NEXUS_FILE_ID }}
+          MOD_ID: ${{ vars.NEXUS_MOD_ID }}
+          VERSION: ${{ steps.zip.outputs.version }}
+        run: |
+          api() { curl -sS --fail-with-body -H "apikey: $NEXUS_API_KEY" "https://api.nexusmods.com/v3$1"; }
+          is_uploaded=$(api "/mod-files/$FILE_ID/versions" | jq --arg v "$VERSION" 'any(.data.versions[]; .version == $v)')
+          is_changelog_added=false
+          page=1
+          while :; do
+            response=$(api "/mods/$MOD_ID/changelogs?page=$page&page_size=50")
+            if jq -e --arg v "$VERSION" 'any(.data[]; .version == $v and (.entries | length > 0))' <<< "$response" > /dev/null; then
+              is_changelog_added=true
+              break
+            fi
+            jq -e '.meta.page * .meta.page_size < .meta.total_count' <<< "$response" > /dev/null || break
+            page=$((page + 1))
+          done
+          echo "Version $VERSION uploaded: $is_uploaded, changelog added: $is_changelog_added"
+          echo "is_uploaded=$is_uploaded" >> "$GITHUB_OUTPUT"
+          echo "is_changelog_added=$is_changelog_added" >> "$GITHUB_OUTPUT"
+
       # Pinned by commit because its tags can be moved.
       - name: Upload to Nexus Mods
+        if: steps.nexus.outputs.is_uploaded != 'true'
         uses: Nexus-Mods/upload-action@98532f7670c27cbecc78fae03fa3e278147827e2 # v1.0.0-beta.11
         with:
           api_key: ${{ secrets.NEXUS_API_KEY }}
@@ -125,5 +151,14 @@ jobs:
           display_name: Achievement Tracker
           update_mod_version: true
           archive_existing_version: true
-          mod_id: ${{ vars.NEXUS_MOD_ID }}
-          changelog: ${{ steps.changelog.outputs.text }}
+
+      - name: Add changelog on Nexus Mods
+        if: steps.changelog.outputs.text != '' && steps.nexus.outputs.is_changelog_added != 'true'
+        env:
+          NEXUS_API_KEY: ${{ secrets.NEXUS_API_KEY }}
+          MOD_ID: ${{ vars.NEXUS_MOD_ID }}
+          VERSION: ${{ steps.zip.outputs.version }}
+        run: |
+          jq -n --arg version "$VERSION" --rawfile changelog changelog.txt '{version: $version, changelog: ($changelog | rtrimstr("\n"))}' |
+            curl -sS --fail-with-body -X POST -H "apikey: $NEXUS_API_KEY" -H "Content-Type: application/json" --data @- \
+              "https://api.nexusmods.com/v3/mods/$MOD_ID/changelogs"
