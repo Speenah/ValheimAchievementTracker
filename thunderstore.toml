@@ -10,4 +10,4 @@ name = "AchievementTracker"
 communities = ["valheim"]
 
 [publish.categories]
-valheim = ["client-side", "utility"]
+valheim = ["tools", "client-side", "utility", "ai-generated"]
