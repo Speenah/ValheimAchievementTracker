@@ -8,7 +8,7 @@ using Xunit;
 namespace AchievementTracker.Tests
 {
     // The positional rows are the most fragile link between the module and the page. This test checks the module
-    // still writes Tests/fixtures/rows.json; Tests/web/rows.test.js checks app.js still reads that same file.
+    // still writes Tests/fixtures/rows.json; web/tests/rows.test.ts checks the page still reads that same file.
     // After a deliberate layout change, run once with AT_UPDATE_FIXTURES=1 to rewrite the file, then update the page.
     public class RowsFixtureTests
     {
@@ -42,7 +42,7 @@ namespace AchievementTracker.Tests
                 File.WriteAllText(path, Format(actual));
             var expected = JToken.Parse(File.ReadAllText(path));
             Assert.True(JToken.DeepEquals(expected, actual),
-                "Rows changed. If on purpose, rerun with AT_UPDATE_FIXTURES=1 and update app.js. Now:\n" + Format(actual));
+                "Rows changed. If on purpose, rerun with AT_UPDATE_FIXTURES=1 and update the page. Now:\n" + Format(actual));
         }
 
         // One row per line, LF endings, so a layout change reads well in a diff.

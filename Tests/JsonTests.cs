@@ -54,7 +54,7 @@ namespace AchievementTracker.Tests
                 TotalDamage: 55.5f, Food: [0f, 0f, 0f], HasConsumeEffect: false, Armor: 0f, Durability: 200f, BlockPower: 10f,
                 TimedBlockBonus: 1.5f, MaxAdrenaline: 0f, ListSortWeight: 100, AppendedFood: null);
             var o = JObject.Parse(Json.Write(stats));
-            // The names categoryOf and the sort functions in app.js use.
+            // The names the page's item categories (web/src/lib/categories.ts) use.
             Assert.Equal(["t", "ao", "sk", "am", "an", "dmg", "f", "se", "arm", "dur", "blk", "tbb", "adr", "lsw", "ap"],
                 PropertyNames(o));
             Assert.Equal(JTokenType.Null, o["ap"]!.Type);

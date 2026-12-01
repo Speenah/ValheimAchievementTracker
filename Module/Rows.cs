@@ -1,6 +1,6 @@
 // The compact rows in /api/catalog and /api/state. The page reads them by position, so each layout is
 // written once, here. Tests/fixtures/rows.json holds a sample of every row: the C# tests check the module
-// still writes it, and the page tests check app.js still reads it. Change a layout in all three places.
+// still writes it, and the page tests check the page still reads it. Change a layout in all three places.
 using System.Collections.Generic;
 
 namespace AchievementTracker

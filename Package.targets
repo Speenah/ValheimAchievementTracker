@@ -8,10 +8,24 @@
     <PackageSuffix Condition="$(IsDevPackage)">-dev</PackageSuffix>
     <PackageStageDir>$(MSBuildProjectDirectory)/$(IntermediateOutputPath)package/</PackageStageDir>
     <PackagePluginDir>$(PackageStageDir)plugins/AchievementTracker/</PackagePluginDir>
+    <WebDir>$(RepoRoot)web/</WebDir>
     <ManifestDescription>A live achievement tracker in your browser: what's done, what's left, and how to get each requirement, with craftability for every recipe and piece.</ManifestDescription>
   </PropertyGroup>
 
-  <Target Name="Package" DependsOnTargets="Build;MinVer">
+  <!-- The page: web/src built by Vite into web/dist. Needs Node.js. -->
+  <ItemGroup>
+    <WebSource Include="$(WebDir)src/**;$(WebDir)public/**" />
+  </ItemGroup>
+  <Target Name="NpmInstall" Inputs="$(WebDir)package-lock.json" Outputs="$(WebDir)node_modules/.package-lock.json">
+    <Exec Command="npm ci --no-audit --no-fund" WorkingDirectory="$(WebDir)" />
+  </Target>
+
+  <Target Name="WebBuild" DependsOnTargets="NpmInstall"
+          Inputs="@(WebSource);$(WebDir)index.html;$(WebDir)vite.config.ts;$(WebDir)package-lock.json" Outputs="$(WebDir)dist/index.html">
+    <Exec Command="npm run build" WorkingDirectory="$(WebDir)" />
+  </Target>
+
+  <Target Name="Package" DependsOnTargets="Build;MinVer;WebBuild">
     <Error Condition="$(ManifestDescription.Length) &gt; 250" Text="The manifest description is over Thunderstore's 250 characters." />
 
     <MSBuild Condition="$(IsDevPackage)" Projects="$(RepoRoot)Module/Module.csproj" Targets="Build" Properties="Configuration=$(Configuration)">
@@ -32,8 +46,8 @@
 }</ManifestJson>
     </PropertyGroup>
     <ItemGroup>
-      <PackageWeb Include="$(RepoRoot)web/**" />
-      <PackageRoot Include="$(RepoRoot)README.md;$(RepoRoot)LICENSE;$(RepoRoot)web/icon.png" />
+      <PackageWeb Include="$(WebDir)dist/**" />
+      <PackageRoot Include="$(RepoRoot)README.md;$(RepoRoot)LICENSE;$(WebDir)public/icon.png" />
     </ItemGroup>
 
     <RemoveDir Directories="$(PackageStageDir)" />

@@ -36,6 +36,13 @@ jobs:
           key: nuget-${{ runner.os }}-${{ hashFiles('**/*.csproj', 'Directory.Build.props') }}
           restore-keys: nuget-${{ runner.os }}-
 
+      # The Package target builds the page with npm.
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
       - name: Package
         run: dotnet build Host -c Release -t:Package --nologo
 
@@ -48,7 +55,7 @@ jobs:
           $archive = [System.IO.Compression.ZipFile]::OpenRead($zip.FullName)
           try { $names = $archive.Entries.FullName } finally { $archive.Dispose() }
           $expected = 'manifest.json', 'icon.png', 'README.md', 'plugins/AchievementTracker/AchievementTracker.dll',
-            'plugins/AchievementTracker/web/index.html', 'plugins/AchievementTracker/web/icon.png'
+            'plugins/AchievementTracker/web/index.html', 'plugins/AchievementTracker/web/app.js', 'plugins/AchievementTracker/web/icon.png'
           $missing = $expected | Where-Object { $names -notcontains $_ }
           if ($missing) { throw "Missing from $($zip.Name): $($missing -join ', ')" }
           # Stores flag assemblies under other extensions, and the dev module must never ship.
@@ -122,12 +129,22 @@ jobs:
   # Plain Node, no .NET needed.
   page-tests:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
     steps:
       - uses: actions/checkout@v7
 
-      - name: Check page script syntax
-        run: node --check web/app.js
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: web/package-lock.json
 
-      # Finds Tests/web/*.test.js; the tests load web/app.js unchanged in a VM.
+      - run: npm ci
+
+      - name: Page type check
+        run: npm run check
+
       - name: Page unit tests
-        run: node --test
+        run: npm test

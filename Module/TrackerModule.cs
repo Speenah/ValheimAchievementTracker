@@ -1,6 +1,6 @@
 // Hot-reloadable logic. The host calls Tick() on the main thread and Handle() from the HTTP thread.
 // Handle() must only return prebuilt strings: never touch Unity objects from it.
-// Rule of thumb: export raw game data here, do presentation/derivation in web/app.js.
+// Rule of thumb: export raw game data here, do presentation/derivation in the page (web/src).
 using System;
 using System.Collections.Generic;
 using System.Globalization;

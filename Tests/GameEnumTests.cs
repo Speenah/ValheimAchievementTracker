@@ -7,12 +7,12 @@ using Biome = Heightmap.Biome;
 
 namespace AchievementTracker.Tests
 {
-    // app.js hard-codes numbers from game enums. A game update that renumbers one still compiles,
+    // web/src/lib/gameEnums.ts hard-codes numbers from game enums. A game update that renumbers one still compiles,
     // but the page would quietly sort items into the wrong category or read the wrong biome.
     // The enum values below compile into this test as constants, so no game code runs.
     public class GameEnumTests
     {
-        private static readonly string App = Repo.Read("web/app.js");
+        private static readonly string App = Repo.Read("web/src/lib/gameEnums.ts");
 
         [Fact]
         public void ItemTypesMatchTheGame()
@@ -74,7 +74,7 @@ namespace AchievementTracker.Tests
                 ["Deep North"] = (int)Biome.DeepNorth,
                 ["Ocean"] = (int)Biome.Ocean,
             };
-            var line = Match(@"const BIOMES = \[([^\n]*)\];");
+            var line = Match(@"const BIOMES: [^=]* = \[([^\n]*)\];");
             var page = new Dictionary<string, int>();
             foreach (Match m in Regex.Matches(line, @"\[(\d+), '([^']+)'\]")) page[m.Groups[2].Value] = int.Parse(m.Groups[1].Value);
             AssertSame(game, page, "BIOMES");
@@ -84,7 +84,7 @@ namespace AchievementTracker.Tests
         public void RequirementOperatorsMatchTheGame()
         {
             // met(op, have, need): a case per operator, and >= as the default.
-            var body = Match(@"function met\(op, have, need\) \{(.*?)\n\}");
+            var body = Match(@"function met\(op: number, have: number, need: number\): boolean \{(.*?)\n\}");
             var page = new Dictionary<string, int>();
             foreach (Match m in Regex.Matches(body, @"case (\d+): return have (\S+) need")) page[m.Groups[2].Value] = int.Parse(m.Groups[1].Value);
             Assert.Matches(@"default: return have >= need", body);
@@ -131,20 +131,20 @@ namespace AchievementTracker.Tests
         private static string Match(string pattern)
         {
             var m = Regex.Match(App, pattern, RegexOptions.Singleline);
-            Assert.True(m.Success, "Not found in app.js: " + pattern);
+            Assert.True(m.Success, "Not found in gameEnums.ts: " + pattern);
             return m.Groups[1].Value;
         }
 
-        // Same keys and values; a key only on one side means the table in this test or in app.js needs updating.
+        // Same keys and values; a key only on one side means the table in this test or in gameEnums.ts needs updating.
         private static void AssertSame(Dictionary<string, int> game, Dictionary<string, int> page, string table)
         {
             Assert.NotEmpty(page);
             foreach (var kv in page)
             {
-                Assert.True(game.ContainsKey(kv.Key), $"{table}: '{kv.Key}' is in app.js but not in this test");
-                Assert.True(game[kv.Key] == kv.Value, $"{table}: '{kv.Key}' is {kv.Value} in app.js but {game[kv.Key]} in the game");
+                Assert.True(game.ContainsKey(kv.Key), $"{table}: '{kv.Key}' is in gameEnums.ts but not in this test");
+                Assert.True(game[kv.Key] == kv.Value, $"{table}: '{kv.Key}' is {kv.Value} in gameEnums.ts but {game[kv.Key]} in the game");
             }
-            foreach (var key in game.Keys) Assert.True(page.ContainsKey(key), $"{table}: '{key}' is in this test but not in app.js");
+            foreach (var key in game.Keys) Assert.True(page.ContainsKey(key), $"{table}: '{key}' is in this test but not in gameEnums.ts");
         }
     }
 }
