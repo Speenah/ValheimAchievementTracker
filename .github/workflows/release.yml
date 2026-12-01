@@ -86,6 +86,10 @@ jobs:
       contents: read
       pull-requests: read
     steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: .github/scripts
+
       - uses: actions/download-artifact@v8
         with:
           name: zip
@@ -99,23 +103,20 @@ jobs:
           echo "path=$(ls dist/*.zip)" >> "$GITHUB_OUTPUT"
           echo "version=${TAG#v}" >> "$GITHUB_OUTPUT"
 
-      - name: Changelog from PR titles
-        id: changelog
+      - name: Check what Nexus Mods already has
+        id: nexus
+        uses: actions/github-script@v9
         env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
-          TAG: ${{ github.ref_name }}
-        run: |
-          previous=$(gh release list --json tagName -q '.[1].tagName')
-          # PRs are squash merged, so each commit between the two tags is one PR.
-          for sha in $(gh api "repos/$GH_REPO/compare/$previous...$TAG" --jq '.commits[].sha'); do
-            gh api "repos/$GH_REPO/commits/$sha/pulls" --jq '.[] | select(any(.labels[].name; . == "feature" or . == "bug")) | .title'
-          done > changelog.txt
-          cat changelog.txt
-          { echo 'text<<CHANGELOG_EOF'; cat changelog.txt; echo 'CHANGELOG_EOF'; } >> "$GITHUB_OUTPUT"
+          NEXUS_API_KEY: ${{ secrets.NEXUS_API_KEY }}
+          NEXUS_FILE_ID: ${{ vars.NEXUS_FILE_ID }}
+          NEXUS_MOD_ID: ${{ vars.NEXUS_MOD_ID }}
+          VERSION: ${{ steps.zip.outputs.version }}
+        with:
+          script: await require('./.github/scripts/nexus.js').check({ github, context, core })
 
       # Pinned by commit because its tags can be moved.
       - name: Upload to Nexus Mods
+        if: steps.nexus.outputs.is_uploaded != 'true'
         uses: Nexus-Mods/upload-action@98532f7670c27cbecc78fae03fa3e278147827e2 # v1.0.0-beta.11
         with:
           api_key: ${{ secrets.NEXUS_API_KEY }}
@@ -125,5 +126,14 @@ jobs:
           display_name: Achievement Tracker
           update_mod_version: true
           archive_existing_version: true
-          mod_id: ${{ vars.NEXUS_MOD_ID }}
-          changelog: ${{ steps.changelog.outputs.text }}
+
+      - name: Add changelog on Nexus Mods
+        if: steps.nexus.outputs.changelog != '' && steps.nexus.outputs.is_changelog_added != 'true'
+        uses: actions/github-script@v9
+        env:
+          NEXUS_API_KEY: ${{ secrets.NEXUS_API_KEY }}
+          NEXUS_MOD_ID: ${{ vars.NEXUS_MOD_ID }}
+          VERSION: ${{ steps.zip.outputs.version }}
+          CHANGELOG: ${{ steps.nexus.outputs.changelog }}
+        with:
+          script: await require('./.github/scripts/nexus.js').addChangelog({ core })
