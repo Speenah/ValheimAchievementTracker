@@ -19,3 +19,4 @@ desktop.ini
 # AI coding agents
 AGENTS.local.md
 CLAUDE.local.md
+.claude/settings.local.json

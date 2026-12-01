@@ -69,6 +69,11 @@ Endpoints: `/api/catalog`, `/api/state`, `/api/host` (module loaded, load count,
 (Debug builds: reload the module now) and `/api/rebuild` (force a catalog rebuild).
 The log line "Mod-added requirements: N (...)" shows the mod scan's result and time.
 
+`.claude/settings.json` enables the official `csharp-lsp` and `typescript-lsp` code-intelligence plugins,
+which give Claude Code diagnostics after edits and an LSP tool for symbol lookups.
+They need `csharp-ls` (`dotnet tool install -g csharp-ls`) and `typescript-language-server`
+(`npm install -g typescript-language-server typescript`) on PATH, and run only in local sessions, not cloud ones.
+
 Decompile game or mod types to check behavior with `ilspycmd -t <Type> <dll> -o <dir>`
 (`dotnet tool install -g ilspycmd`). `Localization` lives in assembly_guiutils.dll, not assembly_valheim.dll.
 Keep decompiled output outside the repo, and never commit decompiled game or mod code.
