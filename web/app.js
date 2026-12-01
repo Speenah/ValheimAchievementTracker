@@ -748,12 +748,15 @@ function groupOf(r, mode = groupBy, route) {
 }
 
 function groupControls(list) {
-  if (list.length < 2) return '';
+  const hideBtn = !list.some((x) => isMakeable(x.r)) ? ''
+    : !state.avail ? '<button class="btn small" disabled title="Equip a hammer/cultivator or stand at a workstation first, so the game can count your materials">Hide not craftable</button>'
+      : '<button class="btn small' + (hideUncraftable ? ' on' : '') + '" data-act="hideUncraftable" title="Move items you lack the materials for (counting nearby chests) into a Not craftable section">Hide not craftable</button>';
+  if (list.length < 2) return hideBtn ? '<span class="grp-ctl">' + hideBtn + '</span>' : '';
   return '<span class="grp-ctl">' +
     '<span class="seg small"><button data-group="station" class="' + (groupBy === 'station' ? 'on' : '') + '">By station</button>' +
     '<button data-group="category" class="' + (groupBy === 'category' ? 'on' : '') + '">By category</button>' +
     '<button data-group="none" class="' + (groupBy === 'none' ? 'on' : '') + '">Flat</button></span>' +
-    (state.avail && list.some((x) => isMakeable(x.r)) ? '<button class="btn small' + (hideUncraftable ? ' on' : '') + '" data-act="hideUncraftable" title="Hide items you lack the materials for (counting nearby chests)">Hide not craftable</button>' : '') +
+    hideBtn +
     (groupBy === 'station' && list.some((x) => ['craft', 'food'].includes(x.r[0])) ? '<button class="btn small' + (nestCat ? ' on' : '') + '" data-act="nestCat" title="Split each station into categories">+ Categories</button>' : '') +
     (groupBy !== 'none' ? '<span class="seg small"><button data-gsort="count" class="' + (groupSort === 'count' ? 'on' : '') + '">Most left</button>' +
       '<button data-gsort="name" class="' + (groupSort === 'name' ? 'on' : '') + '">' + (list.some((x) => x.r[0] === 'kill') ? 'Progression' : groupBy === 'category' ? 'Game order' : 'A–Z') + '</button></span>' : '') +
@@ -818,17 +821,29 @@ function reqList(a, list, which) {
   if (hideUncraftable && which === 'todo' && state.avail) {
     // Only craft/build items are filtered; kills, pickups etc. stay visible.
     list = splitRoutes(list);
-    const hidden = list.filter((x) => isMakeable(x.r) && !readyOfX(x)).length;
+    const hidden = list.filter((x) => isMakeable(x.r) && !readyOfX(x));
     list = list.filter((x) => !isMakeable(x.r) || readyOfX(x));
-    const note = hidden ? '<div class="muted hidden-note">' + hidden + ' not craftable hidden</div>' : '';
-    if (!list.length) return note || '<div class="muted">Nothing craftable with what you and nearby chests have.</div>';
-    return note + (groupBy === 'none' || list.length < 2 ? cards(a, list) : groupLevel(a, list, which, groupBy === 'station' && nestCat ? ['station', 'category'] : [groupBy], 0, which));
+    const shown = !list.length ? '<div class="muted">Nothing craftable with what you and nearby chests have.</div>'
+      : groupBy === 'none' || list.length < 2 ? cards(a, list)
+        : groupLevel(a, list, which, groupBy === 'station' && nestCat ? ['station', 'category'] : [groupBy], 0, which);
+    return shown + notCraftableSection(a, hidden);
   }
   if (groupBy === 'none' || list.length < 2) return cards(a, list);
   list = splitRoutes(list);
   // Stations can carry category sub-sections inside them.
   const levels = groupBy === 'station' && nestCat ? ['station', 'category'] : [groupBy];
   return groupLevel(a, list, which, levels, 0, which);
+}
+
+// Starts closed: unlike station groups, its key in `collapsed` marks it open.
+const NOT_CRAFTABLE_OPEN = 'todo:notCraftable:open';
+
+function notCraftableSection(a, xs) {
+  if (!xs.length) return '';
+  const open = collapsed.has(NOT_CRAFTABLE_OPEN);
+  return '<div class="grp"><button class="grp-h" data-collapse="' + NOT_CRAFTABLE_OPEN + '">' +
+    '<span class="caret">' + (open ? '▾' : '▸') + '</span><span class="station">Not craftable</span>' +
+    '<span class="ct">' + xs.length + '</span></button>' + (open ? cards(a, xs) : '') + '</div>';
 }
 
 function groupLevel(a, list, which, levels, depth, keyPrefix) {

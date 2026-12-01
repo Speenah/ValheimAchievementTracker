@@ -174,3 +174,25 @@ test('a best-ever stat shows the current run beside it until it is met', () => {
   assert.doesNotMatch(card(30, 30), /class="current"/);
   assert.doesNotMatch(card(12), /class="current"/); // an older module that doesn't send it
 });
+
+test('hiding not craftable items moves them into a section that starts closed', () => {
+  const page = pageWithCraft({ avail: { items: { '$item_sword': [false, false, true, [], 3] }, pieces: {} } });
+  page.run('hideUncraftable = true;');
+  const list = (r) => page.run('reqList(__a, [{ r: __r, i: 0, have: 0, ok: false }], "todo")', { __a: { i: 0, reqs: [r], biomes: [[]] }, __r: r });
+  const closed = list(SWORD);
+  assert.match(closed, /Not craftable<\/span><span class="ct">1</);
+  assert.match(closed, /Nothing craftable/);
+  assert.doesNotMatch(closed, /class="reqs"/);
+  page.run('collapsed.add(NOT_CRAFTABLE_OPEN);');
+  assert.match(list(SWORD), /class="reqs"/);
+});
+
+test('the not craftable toggle shows even when one item is left', () => {
+  const page = pageWithCraft({ avail: { items: { '$item_sword': [false, false, true, [], 3] }, pieces: {} } });
+  assert.match(page.run('groupControls([{ r: __r }])', { __r: SWORD }), /data-act="hideUncraftable"/);
+});
+
+test('before the game has counted materials, the not craftable toggle shows disabled', () => {
+  const page = pageWithCraft({});
+  assert.match(page.run('groupControls([{ r: __r }])', { __r: SWORD }), /<button class="btn small" disabled title="Equip/);
+});
