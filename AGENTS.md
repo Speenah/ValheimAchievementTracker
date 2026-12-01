@@ -9,9 +9,11 @@ Thunderstore page, so keep developer docs in CONTRIBUTING.md (not shipped).
 ## Commands
 
 ```powershell
-.\package.ps1                      # builds Host (Release) -> dist\AchievementTracker-<version>.zip
-.\package.ps1 -Dev                 # Debug build with hot reload, plus Module as AchievementTracker.Module.dev.bin
-                                   # -> dist\AchievementTracker-<version>-dev.zip (for development; never upload it)
+dotnet build Host -c Release -t:Package
+                                   # builds Host (Release) -> dist/AchievementTracker-<version>.zip
+dotnet build Host -c Debug -t:Package
+                                   # Debug build with hot reload, plus Module as AchievementTracker.Module.dev.bin
+                                   # -> dist/AchievementTracker-<version>-dev.zip (for development; never upload it)
 dotnet build Module -c Release     # output stays in Module\bin\Release
 dotnet build Host -c Release
 dotnet test Tests -c Release       # unit tests (xUnit, net48; off Windows under Mono)
@@ -52,7 +54,7 @@ Host has the module's references too, since it compiles the module's sources.
 After a game update, bump that package and
 UnityEngine.Modules (match "Running under Unity v..." in the log).
 
-CI (`.github/workflows/build.yml`) runs `package.ps1`, a check of the zip layout, the unit tests, ReSharper inspections (failing on any warning)
+CI (`.github/workflows/build.yml`) runs the Package target, a check of the zip layout, the unit tests, ReSharper inspections (failing on any warning)
 and a syntax check of `web/app.js` on every branch push and PR.
 Its unit tests run on Windows only. Off Windows, `dotnet test` swaps its test host for xUnit's console runner under Mono
 (`Tests/MonoTest.targets`, needs `mono-devel`), and skips the `[WindowsTheory]` cases that test Windows path rules.
@@ -90,11 +92,11 @@ The version comes only from git tags, through MinVer (`Directory.Build.props`): 
 The tagged commit builds as X.Y.Z, and N commits after it as X.Y.(Z+1)-alpha.0.N; with no tags, or no git, it's 0.0.0-alpha.0.
 To release, tag the commit `vX.Y.Z` and push the tag.
 `[BepInPlugin]` uses `BuildInfo.Version`, which Host.csproj generates into `obj\` with Major.Minor.Patch only,
-because BepInEx parses it as `System.Version`. package.ps1 names the zip from the DLL's full (informational) version.
+because BepInEx parses it as `System.Version`. The Package target names the zip from MinVer's full version.
 One zip serves Thunderstore, Nexus/Vortex and manual installs. It uses Thunderstore's layout:
-`manifest.json` (written by package.ps1), `icon.png` (256x256, copied from `web/icon.png`, which is also the page's favicon), `README.md` and `LICENSE` at the root,
-and the mod under `plugins/AchievementTracker/`. Entry names use forward slashes. That's why
-package.ps1 uses `ZipFile` instead of `Compress-Archive`.
+`manifest.json` (written by the Package target), `icon.png` (256x256, copied from `web/icon.png`, which is also the page's favicon), `README.md` and `LICENSE` at the root,
+and the mod under `plugins/AchievementTracker/`. Entry names use forward slashes.
+Packaging is MSBuild only (`Package.targets`, imported by Host.csproj), so it runs the same on Windows and Linux.
 The manifest's `dependencies` pins a BepInExPack_Valheim version; bump it when a new pack is needed.
 
 ## Architecture: three layers, ordered by how often they need a game restart

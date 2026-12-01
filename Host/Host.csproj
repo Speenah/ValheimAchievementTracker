@@ -19,7 +19,7 @@
   </ItemGroup>
   <!-- BuildInfo.Version, the version in [BepInPlugin], generated from MinVer's version into obj\ (never committed).
        Only Major.Minor.Patch, because BepInEx parses it as System.Version; the full version, pre-release
-       part included, is the assembly's InformationalVersion, which package.ps1 reads for the zip name. -->
+       part included, is the assembly's InformationalVersion, which also names the zip (Package.targets). -->
   <Target Name="GenerateBuildInfo" BeforeTargets="CoreCompile" DependsOnTargets="MinVer">
     <PropertyGroup>
       <BuildInfoFile>$(IntermediateOutputPath)BuildInfo.g.cs</BuildInfoFile>
@@ -43,5 +43,6 @@ namespace AchievementTracker
       <FileWrites Include="$(BuildInfoFile)" />
     </ItemGroup>
   </Target>
-  <!-- No install step: install from the dist zip made by package.ps1. -->
+  <!-- No install step: install from the dist zip. -->
+  <Import Project="..\Package.targets" />
 </Project>

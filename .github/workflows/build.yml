@@ -17,7 +17,7 @@ on:
 # Three jobs run side by side; a release (release.yml) waits for all three, so nothing ships with a failing check.
 jobs:
   build:
-    # package.ps1 is Windows PowerShell with backslash paths.
+    # The net48 unit tests need Windows.
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v7
@@ -37,8 +37,7 @@ jobs:
           restore-keys: nuget-${{ runner.os }}-
 
       - name: Package
-        shell: powershell
-        run: .\package.ps1
+        run: dotnet build Host -c Release -t:Package --nologo
 
       # Mod managers and Thunderstore's upload check read these paths, so a layout slip breaks installs.
       - name: Check zip layout

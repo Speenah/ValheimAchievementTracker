@@ -7,7 +7,7 @@ using UnityEngine;
 
 namespace AchievementTracker
 {
-    // Debug builds only: hot-reloads the module from AchievementTracker.Module.dev.bin (made by package.ps1 -Dev) in place of
+    // Debug builds only: hot-reloads the module from AchievementTracker.Module.dev.bin (in the Debug package) in place of
     // the built-in copy, so module changes need no game restart. Release builds don't compile this file.
     public partial class HostPlugin
     {
