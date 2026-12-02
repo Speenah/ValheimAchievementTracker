@@ -78,3 +78,12 @@ test('a wiki link searches the wiki for the name shown, or for the page the tabl
   expect(href(summon)).toBe('https://valheim.weirdgloop.org/w/Special:Search?search=Spirit Caller');
   expect(text(summon)).toBe('Spirit Boar (Spirit Caller summon)');
 });
+
+test('casts, moulds and fireworks link to the wiki page that lists them', () => {
+  setCatalog({ names: { '$t_cast': 'Cast: Nord Sword', '$t_mould': 'Mould: Nord Sword', '$t_rocket': 'Blue Fireworks', '$t_sword': 'Nord Sword' } });
+  const page = (tok: string) => new URL(/href="([^"]+)"/.exec(renderHtml(WikiLink, { tok }))![1].replace(/&amp;/g, '&')).searchParams.get('search');
+  expect(page('$t_cast')).toBe('Moulds');
+  expect(page('$t_mould')).toBe('Moulds');
+  expect(page('$t_rocket')).toBe('Fireworks');
+  expect(page('$t_sword')).toBe('Nord Sword');
+});

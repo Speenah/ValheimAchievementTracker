@@ -53,8 +53,9 @@ export const CREATURE_OVERRIDES: Record<string, { b: string[]; how: string }> = 
   '$piece_trainingdummy': { b: [], how: 'Build a training dummy and break it' },
 };
 
-// Wiki pages for creatures without a page of their own (young animals, summons, the Aspects of the Kall fight) and
-// names the mod makes up. Keyed by name token. Checked against the wiki's titles 2026-12-02.
+// Wiki pages for things the wiki names differently or covers on another page: creatures without a page of their own
+// (young animals, summons, the Aspects of the Kall fight), names the mod makes up, and Hildir's clothes, which the
+// wiki names style first. Keyed by name token. Checked against the wiki's titles 2026-12-02.
 const KALL_PAGE = 'Kall Fimbulbringer';
 export const WIKI_PAGES: Record<string, string> = {
   '$enemy_asksvin_hatchling': 'Asksvin',
@@ -73,7 +74,39 @@ export const WIKI_PAGES: Record<string, string> = {
   '$spiritcaller_boar': 'Spirit Caller',
   '$spiritcaller_moose': 'Spirit Caller',
   '$spiritcaller_wolf': 'Spirit Caller',
+  '$item_chest_dress1': 'Simple dress brown',
+  '$item_chest_dress2': 'Shawl dress brown',
+  '$item_chest_dress3': 'Beaded dress brown',
+  '$item_chest_dress4': 'Simple dress blue',
+  '$item_chest_dress5': 'Shawl dress blue',
+  '$item_chest_dress6': 'Beaded dress blue',
+  '$item_chest_dress7': 'Simple dress yellow',
+  '$item_chest_dress8': 'Shawl dress yellow',
+  '$item_chest_dress9': 'Beaded dress yellow',
+  '$item_chest_dress10': 'Simple dress natural',
+  '$item_chest_tunic1': 'Simple tunic blue',
+  '$item_chest_tunic2': 'Cape tunic blue',
+  '$item_chest_tunic3': 'Beaded tunic blue',
+  '$item_chest_tunic4': 'Simple tunic red',
+  '$item_chest_tunic5': 'Cape tunic red',
+  '$item_chest_tunic6': 'Beaded tunic red',
+  '$item_chest_tunic7': 'Simple tunic yellow',
+  '$item_chest_tunic8': 'Cape tunic yellow',
+  '$item_chest_tunic9': 'Beaded tunic yellow',
+  '$item_chest_tunic10': 'Simple tunic natural',
+  '$item_helmet_hat2': 'Twisted headscarf green',
+  '$item_helmet_hat3': 'Fur cap brown',
+  '$item_helmet_hat4': 'Extravagant cap green',
+  '$item_helmet_hat5': 'Simple cap red',
+  '$item_helmet_hat6': 'Tied headscarf yellow',
+  '$item_helmet_hat7': 'Twisted headscarf red',
+  '$item_helmet_hat8': 'Fur cap grey',
+  '$item_helmet_hat9': 'Extravagant cap orange',
+  '$item_helmet_hat10': 'Simple cap purple',
 };
+
+// Wiki pages that list a whole family of items, matched on the item's English name.
+export const WIKI_FAMILIES: [RegExp, string][] = [[/^(Cast|Mould): /, 'Moulds'], [/ Fireworks$/, 'Fireworks']];
 
 // Biomes of creatures that spawn in locations and dungeons (Bog Witch's hut, Winding Tunnels, crypts, boss
 // altars, ...), which the catalog's zone spawn lists miss. Only biomes the world spawns don't already give.
