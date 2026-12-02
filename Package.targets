@@ -48,7 +48,6 @@
     <ItemGroup>
       <PackageWeb Include="$(WebDir)dist/**" />
       <PackageRoot Include="$(RepoRoot)README.md;$(RepoRoot)LICENSE;$(WebDir)public/icon.png" />
-      <!-- Thunderstore shows it as the Changelog tab. -->
       <PackageRoot Include="$(RepoRoot)dist/CHANGELOG.md" Condition="Exists('$(RepoRoot)dist/CHANGELOG.md')" />
     </ItemGroup>
 

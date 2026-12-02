@@ -33,12 +33,14 @@ function section(tag, notes) {
 
 async function write({ github, context, core }) {
   const { owner, repo } = context.repo;
-  const tag = currentTag(context);
+  const notes = process.env.RELEASE_NOTES;
+  const tag = notes ? currentTag(context) : null;
   const releases = await github.paginate(github.rest.repos.listReleases, { owner, repo, per_page: 100 });
   const earlier = releases
-    .filter(r => !r.draft && RELEASE_TAG.test(r.tag_name) && compareTags(r.tag_name, tag) < 0)
+    .filter(r => !r.draft && RELEASE_TAG.test(r.tag_name) && (!tag || compareTags(r.tag_name, tag) < 0))
     .sort((a, b) => compareTags(b.tag_name, a.tag_name));
-  const sections = [section(tag, process.env.RELEASE_NOTES), ...earlier.map(r => section(r.tag_name, r.body ?? ''))];
+  const sections = earlier.map(r => section(r.tag_name, r.body ?? ''));
+  if (tag) sections.unshift(section(tag, notes));
   const markdown = `# Changelog\n\n${sections.join('\n')}`;
   const dist = path.join(process.env.GITHUB_WORKSPACE ?? '.', 'dist');
   fs.mkdirSync(dist, { recursive: true });
