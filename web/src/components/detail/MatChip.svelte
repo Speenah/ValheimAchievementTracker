@@ -1,7 +1,6 @@
 <script lang="ts">
   import { chestCount, haveCount } from '../../lib/crafting';
-  import { onActivate } from '../../lib/keys';
-  import { model } from '../../lib/model.svelte';
+  import { model, name } from '../../lib/model.svelte';
   import { toggleExpanded, view } from '../../lib/view.svelte';
   import WikiLink from '../WikiLink.svelte';
 
@@ -12,11 +11,13 @@
   const tip = $derived((have - inChests) + ' carried' + (model.state.avail ? ' + ' + inChests + ' in nearby chests' : ''));
   const tone = $derived(have >= amt ? 'have' : have > 0 ? 'short' : '');
 
-  function toggle(e: Event) { if (key && !(e.target as Element).closest('a.wiki')) toggleExpanded(key); }
+  function toggle(e: Event) { if (key && !(e.target as Element).closest('a.wiki, button')) toggleExpanded(key); }
 </script>
 
 {#if key}
-  <span class={['mat', tone, 'expand']} title={tip} role="button" tabindex="0" aria-expanded={view.expanded.has(key)} onclick={toggle} onkeydown={onActivate(() => toggleExpanded(key))}>{view.expanded.has(key) ? '▾ ' : '▸ '}<WikiLink {tok} /> <span class="n">{have}/{amt}</span></span>
+  <!-- Clicking anywhere on the chip is a mouse shortcut; the caret button is the accessible control. -->
+  <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
+  <span class={['mat', tone, 'expand']} title={tip} onclick={toggle}><button class="mat-exp" aria-expanded={view.expanded.has(key)} aria-label="How to make {name(tok)}" onclick={() => toggleExpanded(key)}>{view.expanded.has(key) ? '▾' : '▸'}</button> <WikiLink {tok} /> <span class="n">{have}/{amt}</span></span>
 {:else}
   <span class={['mat', tone]} title={tip}><WikiLink {tok} /> <span class="n">{have}/{amt}</span></span>
 {/if}

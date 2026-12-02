@@ -98,7 +98,7 @@ test('a material that can be made expands into its recipe, but not when its wiki
   expect(detail().querySelector('.sub')).toBeNull();
   await userEvent.click(chip());
   expect(detail().querySelector('.sub')!.textContent).toContain('Smelter');
-  chip().focus();
+  within(chip()).getByRole('button', { name: 'How to make Iron' }).focus();
   await userEvent.keyboard('{Enter}');
   expect(detail().querySelector('.sub')).toBeNull();
 });

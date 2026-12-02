@@ -23,6 +23,7 @@ type NewEntry = Pick<FeedEntry, 'label'> & Partial<Pick<FeedEntry, 'delta' | 'ac
 export const feed = $state<FeedEntry[]>([]);
 let prevValues: [boolean, number[]][] | null = null;
 // One per state update, so a stat shared by several achievements is added once.
+// Not reactive on purpose: cards re-check justProgressed only when their own progressedAt entry changes.
 let feedTick = 0;
 let nextId = 0;
 // The update that last progressed each requirement, by 'achievement:requirement' index.

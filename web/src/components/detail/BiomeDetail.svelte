@@ -17,6 +17,8 @@
   const todo = $derived(xs.filter((x) => !x.ok));
   const done = $derived(xs.filter((x) => x.ok));
   const achCount = $derived(new Set(xs.map((x) => x.a)).size);
+  const todoGroups = $derived(byAch(todo));
+  const doneGroups = $derived(byAch(done));
 
   // One collapsible section per achievement, most requirements left first.
   function byAch(list: BiomeReq[]): { a: Ach; reqs: BiomeReq[] }[] {
@@ -26,8 +28,8 @@
   }
 </script>
 
-{#snippet groups(list: BiomeReq[], which: Which)}
-  {#each byAch(list) as { a, reqs } (a.id)}
+{#snippet groups(list: { a: Ach; reqs: BiomeReq[] }[], which: Which)}
+  {#each list as { a, reqs } (a.id)}
     <CollapsibleGroup key={'biome:' + g + ':' + which + ':' + a.id} title={a.name} count={reqs.length}>
       {#snippet actions()}<button class="open-ach" title="Open this achievement" onclick={() => openAch(a.id)}>open →</button>{/snippet}
       <Cards {a} xs={reqs} />
@@ -43,6 +45,6 @@
   <ProgressBar big frac={xs.length ? done.length / xs.length : 0} />
   <div class="d-sub"><span>{done.length}/{xs.length} requirements met</span><span>{todo.length} left</span></div>
   <SectionHead title="Still needed" count={todo.length} />
-  {#if todo.length}{@render groups(todo, 'todo')}{:else}<div class="muted">{xs.length ? 'All requirements met.' : 'Nothing here for this filter.'}</div>{/if}
-  <DoneSection count={done.length}>{@render groups(done, 'done')}</DoneSection>
+  {#if todo.length}{@render groups(todoGroups, 'todo')}{:else}<div class="muted">{xs.length ? 'All requirements met.' : 'Nothing here for this filter.'}</div>{/if}
+  <DoneSection count={done.length}>{@render groups(doneGroups, 'done')}</DoneSection>
 {/if}

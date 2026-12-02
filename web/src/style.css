@@ -156,6 +156,7 @@ input[type=search] {
 .mat.have { background: var(--good-soft); color: var(--good); }
 .mat.short { background: var(--bad-soft); color: var(--bad); }
 .mat.expand { cursor: pointer; border-color: var(--line); }
+.mat-exp { border: 0; background: none; padding: 0; color: inherit; cursor: pointer; }
 .mat .n { font-variant-numeric: tabular-nums; opacity: .85; }
 .mat a.wiki { color: inherit; text-decoration: none; cursor: pointer; }
 .mat a.wiki:hover { text-decoration: underline; }
