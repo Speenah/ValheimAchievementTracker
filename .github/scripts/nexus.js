@@ -1,7 +1,8 @@
 'use strict';
 
+const changelog = require('./changelog.js');
+
 const API = 'https://api.nexusmods.com/v3';
-const CHANGELOG_LABELS = ['feature', 'bug'];
 
 async function nexus(path, options = {}) {
   const response = await fetch(`${API}${path}`, {
@@ -12,22 +13,6 @@ async function nexus(path, options = {}) {
     throw new Error(`${options.method ?? 'GET'} ${path} failed: ${response.status} ${await response.text()}`);
   }
   return response.json();
-}
-
-async function buildChangelog({ github, context }) {
-  const { owner, repo } = context.repo;
-  const tag = context.ref.replace('refs/tags/', '');
-  const { data: releases } = await github.rest.repos.listReleases({ owner, repo, per_page: 2 });
-  const previous = releases[1].tag_name;
-  const { data: compare } = await github.rest.repos.compareCommitsWithBasehead({ owner, repo, basehead: `${previous}...${tag}` });
-  const titles = [];
-  for (const commit of compare.commits) {
-    const { data: pulls } = await github.rest.repos.listPullRequestsAssociatedWithCommit({ owner, repo, commit_sha: commit.sha });
-    for (const pull of pulls) {
-      if (pull.labels.some(label => CHANGELOG_LABELS.includes(label.name))) titles.push(pull.title);
-    }
-  }
-  return titles;
 }
 
 async function isUploaded(fileId, version) {
@@ -45,12 +30,12 @@ async function hasChangelog(modId, version) {
 
 async function check({ github, context, core }) {
   const { NEXUS_FILE_ID, NEXUS_MOD_ID, VERSION } = process.env;
-  const changelog = await buildChangelog({ github, context });
+  const entries = await changelog.entries({ github, context });
   const uploaded = await isUploaded(NEXUS_FILE_ID, VERSION);
   const changelogAdded = await hasChangelog(NEXUS_MOD_ID, VERSION);
-  core.info(`Changelog:\n${changelog.join('\n') || '(none)'}`);
+  core.info(`Changelog:\n${entries.join('\n') || '(none)'}`);
   core.info(`Version ${VERSION} uploaded: ${uploaded}, changelog added: ${changelogAdded}`);
-  core.setOutput('changelog', changelog.join('\n'));
+  core.setOutput('changelog', entries.join('\n'));
   core.setOutput('is_uploaded', uploaded);
   core.setOutput('is_changelog_added', changelogAdded);
 }

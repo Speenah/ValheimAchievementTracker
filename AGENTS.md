@@ -67,6 +67,9 @@ which keeps the zip only then, and a second job publishes a GitHub Release with 
 Then the `nexus` and `thunderstore` jobs upload it to both stores; each skips a version the store already has, so they're safe to re-run.
 Thunderstore uploads go through `tcli` (a local dotnet tool) with `thunderstore.toml` (keep its categories matching the Thunderstore page),
 and need `THUNDERSTORE_TOKEN` (a team service account token) in the `thunderstore` environment.
+Release builds write `CHANGELOG.md` into the zip (Thunderstore's Changelog tab), and the `nexus` job posts the same entries for the new version.
+A version's entries are its list in `.github/changelog.json` when it has one, otherwise the titles of its PRs labeled `feature` or `bug`;
+versions with neither are left out. To word a release by hand, add its version to that file before tagging.
 Dependabot opens a PR when the Valheim reference package updates, so a game update that breaks
 compilation shows up as a failing build.
 A green build doesn't prove the mod works on the new game version: check it in game too.

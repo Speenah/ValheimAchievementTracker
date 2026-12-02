@@ -43,12 +43,20 @@ jobs:
           cache: npm
           cache-dependency-path: web/package-lock.json
 
+      - name: Write changelog
+        if: inputs.is_release
+        uses: actions/github-script@v9
+        with:
+          script: await require('./.github/scripts/changelog.js').write({ github, context, core })
+
       - name: Package
         run: dotnet build Host -c Release -t:Package --nologo
 
       # Mod managers and Thunderstore's upload check read these paths, so a layout slip breaks installs.
       - name: Check zip layout
         shell: pwsh
+        env:
+          IS_RELEASE: ${{ inputs.is_release }}
         run: |
           $zip = Get-Item dist/*.zip
           Add-Type -AssemblyName System.IO.Compression.FileSystem
@@ -56,6 +64,7 @@ jobs:
           try { $names = $archive.Entries.FullName } finally { $archive.Dispose() }
           $expected = 'manifest.json', 'icon.png', 'README.md', 'plugins/AchievementTracker/AchievementTracker.dll',
             'plugins/AchievementTracker/web/index.html', 'plugins/AchievementTracker/web/app.js', 'plugins/AchievementTracker/web/icon.png'
+          if ($env:IS_RELEASE -eq 'true') { $expected += 'CHANGELOG.md' }
           $missing = $expected | Where-Object { $names -notcontains $_ }
           if ($missing) { throw "Missing from $($zip.Name): $($missing -join ', ')" }
           # Stores flag assemblies under other extensions, and the dev module must never ship.
