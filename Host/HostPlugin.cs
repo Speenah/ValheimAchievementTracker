@@ -202,7 +202,7 @@ namespace AchievementTracker
 
             if (path == "/api/host")
             {
-                text = "{\"module\":true,\"name\":" + Http.JsonString(_module.Name) +
+                text = "{\"name\":" + Http.JsonString(_module.Name) +
                     ",\"error\":" + Http.JsonString(_lastError) + "}";
             }
             else if (path.StartsWith("/api/"))
