@@ -2,7 +2,6 @@
   import { humanize } from '../../lib/format';
   import { model, name, type Route } from '../../lib/model.svelte';
   import { creatureEvents } from '../../lib/reqGroups';
-  import { makeRows } from '../../lib/sources';
   import { openAch } from '../../lib/view.svelte';
   import type { Req } from '../../lib/types';
   import Button from '../Button.svelte';
@@ -16,11 +15,7 @@
 </script>
 
 {#if kind === 'craft'}
-  {#if makeRows(tok, path, 0, route).length}
-    <MakeRows {tok} {path} forCraft {route} />
-  {:else}
-    <div class="muted">No recipe or cooking station in this game makes it.</div>
-  {/if}
+  <MakeRows {tok} {path} forCraft {route} empty="No recipe or cooking station in this game makes it." />
 {:else if kind === 'food'}
   <MakeRows {tok} {path} {route} />
 {:else if kind === 'piece'}

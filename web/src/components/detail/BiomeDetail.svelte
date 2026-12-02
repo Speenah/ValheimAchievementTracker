@@ -1,7 +1,6 @@
 <script lang="ts">
   import { BIOME_DESC, BIOME_GROUPS } from '../../lib/biomes';
   import { biomeReqs, type BiomeReq } from '../../lib/lists';
-  import { onActivate } from '../../lib/keys';
   import type { Ach } from '../../lib/model.svelte';
   import type { Which } from '../../lib/reqGroups';
   import { openAch, prefs } from '../../lib/view.svelte';
@@ -25,14 +24,12 @@
     for (const x of list) (m[x.a.id] ||= { a: x.a, reqs: [] }).reqs.push(x);
     return Object.values(m).sort((p, q) => (q.reqs.length - p.reqs.length) || p.a.name.localeCompare(q.a.name));
   }
-
-  function open(e: Event, id: string) { e.stopPropagation(); openAch(id); }
 </script>
 
 {#snippet groups(list: BiomeReq[], which: Which)}
   {#each byAch(list) as { a, reqs } (a.id)}
     <CollapsibleGroup key={'biome:' + g + ':' + which + ':' + a.id} title={a.name} count={reqs.length}>
-      {#snippet extra()}<span class="open-ach" role="link" tabindex="-1" title="Open this achievement" onclick={(e) => open(e, a.id)} onkeydown={onActivate(() => openAch(a.id))}>open →</span>{/snippet}
+      {#snippet actions()}<button class="open-ach" title="Open this achievement" onclick={() => openAch(a.id)}>open →</button>{/snippet}
       <Cards {a} xs={reqs} />
     </CollapsibleGroup>
   {/each}

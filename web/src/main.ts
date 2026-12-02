@@ -1,11 +1,10 @@
 // Mounts the page, polls /api/state every second, and refetches /api/catalog when its version changes.
-import { flushSync, mount } from 'svelte';
+import { mount } from 'svelte';
 import './style.css';
 import App from './components/App.svelte';
 import { loadCatalog } from './lib/catalogIndex';
 import { resetChanges, trackChanges } from './lib/feed.svelte';
 import { model } from './lib/model.svelte';
-import { view } from './lib/view.svelte';
 import type { Catalog, NotReady, State } from './lib/types';
 
 const POLL_MS = 1000;
@@ -29,9 +28,6 @@ async function poll() {
       trackChanges(s);
       model.state = s;
       model.offline = null;
-      // The requirements that just progressed flash once.
-      flushSync();
-      view.flashKeys.clear();
     }
   } catch {
     model.live = false;

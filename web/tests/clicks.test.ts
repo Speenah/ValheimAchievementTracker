@@ -2,14 +2,16 @@
 // The whole page in a DOM: what each click shows and which choice it saves.
 import { cleanup, render, screen, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
-import { afterEach, beforeEach, expect, test } from 'vitest';
+import { flushSync } from 'svelte';
+import { afterEach, beforeEach, expect, onTestFinished, test, vi } from 'vitest';
 import App from '../src/components/App.svelte';
+import { resetChanges, trackChanges } from '../src/lib/feed.svelte';
 import { model } from '../src/lib/model.svelte';
 import { prefs, view } from '../src/lib/view.svelte';
 import type { Req } from '../src/lib/types';
 import { setCatalog, setState } from './page';
 
-const SWORD: Req = ['craft', '$item_sword', 1, 0, 0, null];
+const SWORD: Req = ['craft', '$item_sword', 3, 0, 0, null];
 const KNIFE: Req = ['craft', '$item_knife', 1, 0, 0, null];
 const BENCH: Req = ['piece', '$piece_workbench', 1, 0, 0, null];
 const BOAR: Req = ['kill', '$enemy_boar', 1, 0, 0, null];
@@ -55,6 +57,7 @@ beforeEach(() => {
       pieces: { '$piece_workbench': [true, true, true, true, []] },
     },
   });
+  resetChanges();
   render(App);
 });
 
@@ -139,4 +142,24 @@ test('By biome lists biomes, shows one, and opens an achievement from it', async
   await userEvent.click(within(detail()).getByText('open →'));
   expect(saved('listMode')).toBe('ach');
   expect(within(detail()).getByRole('heading', { level: 2 }).textContent).toBe('The Hunter');
+});
+
+test('a requirement flashes each time it progresses, also in back-to-back updates', () => {
+  const animate = vi.fn();
+  HTMLElement.prototype.animate = animate;
+  onTestFinished(() => { Reflect.deleteProperty(HTMLElement.prototype, 'animate'); });
+  const update = (sword: number) => {
+    const s = { ...model.state, ach: [[false, [sword, 0, 0]], ...model.state.ach.slice(1)] as typeof model.state.ach };
+    trackChanges(s);
+    model.state = s;
+    flushSync();
+  };
+  update(0);
+  expect(animate).not.toHaveBeenCalled();
+  update(1);
+  update(2);
+  expect(animate).toHaveBeenCalledTimes(2);
+  for (const card of animate.mock.contexts as HTMLElement[]) expect(card.textContent).toContain('Iron sword');
+  update(2);
+  expect(animate).toHaveBeenCalledTimes(2);
 });

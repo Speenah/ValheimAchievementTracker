@@ -16,7 +16,7 @@
 {:else}
   {#each groups as g (g.key)}
     <CollapsibleGroup key={g.key} title={g.name} count={g.items.length} sub={depth > 0}>
-      {#snippet extra()}{#if g.maxLvl > 1}<span class="lvl">up to level {g.maxLvl}</span>{/if}{#if g.near}<span class="near">nearby{g.near.level ? ', level ' + g.near.level : ''} · {fmt(g.near.dist)} m</span>{/if}{/snippet}
+      {#snippet info()}{#if g.maxLvl > 1}<span class="lvl">up to level {g.maxLvl}</span>{/if}{#if g.near}<span class="near">nearby{g.near.level ? ', level ' + g.near.level : ''} · {fmt(g.near.dist)} m</span>{/if}{/snippet}
       {#if depth === levels.length - 1}<Cards {a} xs={g.items} />{:else}<ReqGroups {a} list={g.items} {levels} depth={depth + 1} keyPrefix={g.key} />{/if}
     </CollapsibleGroup>
   {/each}

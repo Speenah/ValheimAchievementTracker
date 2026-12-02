@@ -5,11 +5,13 @@
   import MatRow from './MatRow.svelte';
 
   // forCraft: the card counts crafting, so say which ways of making it don't count for you.
-  let { tok, path, depth = 0, forCraft = false, route }: { tok: string; path: string; depth?: number; forCraft?: boolean; route?: Route } = $props();
+  // empty: shown when nothing makes the item.
+  let { tok, path, depth = 0, forCraft = false, route, empty }:
+    { tok: string; path: string; depth?: number; forCraft?: boolean; route?: Route; empty?: string } = $props();
   const rows = $derived(makeRows(tok, path, depth, route));
 </script>
 
-{#each rows as row, k (k)}
+{#each rows as row (row.path)}
   <MatRow mats={row.mats} path={row.path} {depth}>
     {#if row.kind === 'recipe'}<span class="station">{row.station ? name(row.station) : 'Inventory (no station)'}</span>{#if row.station && row.level > 1}<span class="lvl">level {row.level}</span>{/if}{#if row.amount > 1}<span class="muted">makes {row.amount}</span>{/if}<span class="arrow">←</span>{#if row.oneOf}<span class="muted">any one of</span>{/if}
     {:else if row.kind === 'cook'}<span class="station">{name(row.station)}</span><span class="lvl">{fmt(row.secs)} s{row.fuel ? ', needs fuel' : ''}</span><span class="arrow">←</span>
@@ -18,4 +20,6 @@
   </MatRow>
   {#if forCraft && depth === 0 && row.kind === 'cook'}<div class="note">Credit goes to whoever owns the station. Take the item off a station you placed, or one showing “you own it” under Nearby stations.</div>{/if}
   {#if forCraft && depth === 0 && row.kind === 'ferment'}<div class="note">Fermenter output does not count as crafting.</div>{/if}
+{:else}
+  {#if empty}<div class="muted">{empty}</div>{/if}
 {/each}

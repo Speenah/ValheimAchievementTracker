@@ -14,13 +14,13 @@ export type MakeRow =
 export function makeRows(tok: string, path: string, depth: number, route?: Route): MakeRow[] {
   const { catalog, idx } = model;
   const rows: MakeRow[] = [];
-  for (const rc of route === 'cook' ? [] : catalog.recipes[tok] || []) {
-    if (!craftable(rc)) continue; // upgrade-only recipes live on the Upgrade tab
-    rows.push({ kind: 'recipe', station: rc.station, level: rc.level, amount: rc.amount, oneOf: !!rc.oneOf, mats: craftMats(rc), path: path + 'm' });
-  }
-  for (const c of route === 'recipe' ? [] : idx.cookBy[tok] || []) rows.push({ kind: 'cook', station: c.station, secs: c.secs, fuel: c.fuel, mats: [[c.from, 1, 0]], path: path + 'c' });
-  for (const f of route === 'recipe' ? [] : idx.fermentBy[tok] || []) rows.push({ kind: 'ferment', station: f.station, produced: f.produced, mats: [[f.from, 1, 0]], path: path + 'f' });
-  if (depth > 0) for (const s of idx.smeltBy[tok] || []) rows.push({ kind: 'smelt', station: s.station, mats: [[s.from, 1, 0]], path: path + 's' });
+  (route === 'cook' ? [] : catalog.recipes[tok] || []).forEach((rc, n) => {
+    if (!craftable(rc)) return; // upgrade-only recipes live on the Upgrade tab
+    rows.push({ kind: 'recipe', station: rc.station, level: rc.level, amount: rc.amount, oneOf: !!rc.oneOf, mats: craftMats(rc), path: path + 'm' + n });
+  });
+  (route === 'recipe' ? [] : idx.cookBy[tok] || []).forEach((c, n) => rows.push({ kind: 'cook', station: c.station, secs: c.secs, fuel: c.fuel, mats: [[c.from, 1, 0]], path: path + 'c' + n }));
+  (route === 'recipe' ? [] : idx.fermentBy[tok] || []).forEach((f, n) => rows.push({ kind: 'ferment', station: f.station, produced: f.produced, mats: [[f.from, 1, 0]], path: path + 'f' + n }));
+  if (depth > 0) (idx.smeltBy[tok] || []).forEach((s, n) => rows.push({ kind: 'smelt', station: s.station, mats: [[s.from, 1, 0]], path: path + 's' + n }));
   return rows;
 }
 
