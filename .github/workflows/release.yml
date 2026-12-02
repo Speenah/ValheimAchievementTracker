@@ -45,14 +45,37 @@ jobs:
           gh api "repos/$GH_REPO/git/refs" -f ref="refs/tags/v$version" -f sha="$GITHUB_SHA" > /dev/null
           gh workflow run release.yml --ref "v$version" -f version="$version" -f title="$TITLE" -f notes="$NOTES"
 
-  build:
+  notes:
     if: github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    outputs:
+      notes: ${{ steps.notes.outputs.notes }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: .github/scripts
+
+      - name: Generate release notes
+        id: notes
+        uses: actions/github-script@v9
+        env:
+          NOTES: ${{ inputs.notes }}
+        with:
+          script: await require('./.github/scripts/changelog.js').releaseNotes({ github, context, core })
+
+  build:
+    needs: notes
     uses: ./.github/workflows/build.yml
+    permissions:
+      contents: read
     with:
       is_release: true
+      release_notes: ${{ needs.notes.outputs.notes }}
 
   release:
-    needs: build
+    needs: [notes, build]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -69,14 +92,9 @@ jobs:
           GH_REPO: ${{ github.repository }}
           TAG: ${{ github.ref_name }}
           TITLE: ${{ inputs.title }}
-          NOTES: ${{ inputs.notes }}
-        run: |
-          # Default title is the tag, like v1.2.3.
-          title="${TITLE:-$TAG}"
-          # The Run workflow form is one line, so a typed \n becomes a line break.
-          notes="${NOTES//\\n/$'\n'}"
-          # gh puts --notes above the generated notes.
-          gh release create "$TAG" dist/*.zip --verify-tag --title "$title" --notes "$notes" --generate-notes
+          NOTES: ${{ needs.notes.outputs.notes }}
+        # Default title is the tag, like v1.2.3.
+        run: gh release create "$TAG" dist/*.zip --verify-tag --title "${TITLE:-$TAG}" --notes "$NOTES"
 
   nexus:
     needs: release

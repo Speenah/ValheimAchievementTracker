@@ -6,7 +6,7 @@ import { fmt } from './format';
 import { model, name } from './model.svelte';
 import type { Req } from './types';
 
-export interface ChipInfo { text: string; tone?: string; tip?: string }
+interface ChipInfo { text: string; tone?: string; tip?: string }
 
 export function cardChips(r: Req, biomes: string[]): ChipInfo[] {
   if (r[0] === 'kill') {
