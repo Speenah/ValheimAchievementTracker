@@ -54,9 +54,11 @@ export const CREATURE_OVERRIDES: Record<string, { b: string[]; how: string }> = 
 };
 
 // Wiki pages for things the wiki names differently or covers on another page: creatures without a page of their own
-// (young animals, summons, the Aspects of the Kall fight), names the mod makes up, and Hildir's clothes, which the
-// wiki names style first. Keyed by name token. Checked against the wiki's titles 2026-12-02.
+// (young animals, summons, the Aspects of the Kall fight), names the mod makes up, Hildir's clothes, which the wiki
+// names style first, and build pieces the wiki only covers on a list page (67° pieces, saplings, crops, furniture).
+// Keyed by name token. Checked against the wiki's titles 2026-12-02.
 const KALL_PAGE = 'Kall Fimbulbringer';
+const WOOD_PAGE = 'Wood Structures', THATCH_PAGE = 'Thatch Roofs', SHINGLE_PAGE = 'Shingle Roofs', ASHWOOD_PAGE = 'Ashwood Structures';
 export const WIKI_PAGES: Record<string, string> = {
   '$enemy_asksvin_hatchling': 'Asksvin',
   '$enemy_boarpiggy': 'Boar',
@@ -103,6 +105,42 @@ export const WIKI_PAGES: Record<string, string> = {
   '$item_helmet_hat8': 'Fur cap grey',
   '$item_helmet_hat9': 'Extravagant cap orange',
   '$item_helmet_hat10': 'Simple cap purple',
+  '$piece_cultivate': 'Cultivator',
+  '$piece_replant': 'Cultivator',
+  '$piece_sapling_seedcarrot': 'Carrot Seeds',
+  '$piece_sapling_seedturnip': 'Turnip Seeds',
+  '$piece_sapling_seedonion': 'Onion Seeds',
+  '$piece_sapling_seedkale': 'Kale Seeds',
+  '$piece_sapling_oat': 'Oat Seeds',
+  '$prop_beech_sapling': 'Beech',
+  '$prop_birch_sapling': 'Birch',
+  '$prop_oak_sapling': 'Oak',
+  '$prop_fir_sapling': 'Fir',
+  '$prop_pine_sapling': 'Pine',
+  '$prop_fir_big_sapling': 'Timberwood',
+  '$piece_woodwallroof67': WOOD_PAGE,
+  '$piece_woodwallroof67upsidedown': WOOD_PAGE,
+  '$piece_woodbeam67': WOOD_PAGE,
+  '$piece_woodwallrooftop67': WOOD_PAGE,
+  '$piece_woodstair': WOOD_PAGE,
+  '$piece_woodlog67': 'Log Structures',
+  '$piece_woodroof67': THATCH_PAGE,
+  '$piece_woodrooficorner67': THATCH_PAGE,
+  '$piece_woodroofocorner67': THATCH_PAGE,
+  '$piece_woodrooftop67': THATCH_PAGE,
+  '$piece_darkwoodbeam_67': 'Darkwood Structures',
+  '$piece_darkwoodroof67': SHINGLE_PAGE,
+  '$piece_darkwoodrooficorner67': SHINGLE_PAGE,
+  '$piece_darkwoodroofocorner67': SHINGLE_PAGE,
+  '$piece_darkwoodrooftop67': SHINGLE_PAGE,
+  '$piece_ironwoodbeam67': 'Wood Iron Structures',
+  '$piece_ashwood_archedwall': ASHWOOD_PAGE,
+  '$piece_ashwoodwallroof67': ASHWOOD_PAGE,
+  '$piece_ashwoodwallroof67upsidedown': ASHWOOD_PAGE,
+  '$piece_ashwoodbeam67': ASHWOOD_PAGE,
+  '$piece_ashwoodwallrooftop67': ASHWOOD_PAGE,
+  '$piece_chair': 'Chairs',
+  '$piece_bench01': 'Chairs',
 };
 
 // Wiki pages that list a whole family of items, matched on the item's English name.

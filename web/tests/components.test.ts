@@ -87,3 +87,10 @@ test('casts, moulds and fireworks link to the wiki page that lists them', () => 
   expect(page('$t_rocket')).toBe('Fireworks');
   expect(page('$t_sword')).toBe('Nord Sword');
 });
+
+test('things another mod adds are not wiki links: the wiki only covers the base game', () => {
+  setCatalog({ names: { '$t_bush': 'Raspberry Bush' }, modded: { '$t_bush': 'PlantEverything' } });
+  const html = renderHtml(WikiLink, { tok: '$t_bush' });
+  expect(html).not.toContain('<a');
+  expect(text(html)).toBe('Raspberry Bush');
+});
