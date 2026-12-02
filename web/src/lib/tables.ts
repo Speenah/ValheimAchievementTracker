@@ -53,6 +53,17 @@ export const CREATURE_OVERRIDES: Record<string, { b: string[]; how: string }> = 
   '$piece_trainingdummy': { b: [], how: 'Build a training dummy and break it' },
 };
 
+// Wiki pages for names that aren't a wiki title: summons the mod names itself, and summons the wiki covers under
+// the staff that makes them. Keyed by name token; the value is searched for on the wiki.
+export const WIKI_PAGES: Record<string, string> = {
+  '$spiritcaller_bjorn': 'Spirit Caller',
+  '$spiritcaller_boar': 'Spirit Caller',
+  '$spiritcaller_moose': 'Spirit Caller',
+  '$spiritcaller_wolf': 'Spirit Caller',
+  '$enemy_skeleton_summoned': 'Dead Raiser',
+  '$enemy_summonedtroll': 'Staff of the Wild',
+};
+
 // Biomes of creatures that spawn in locations and dungeons (Bog Witch's hut, Winding Tunnels, crypts, boss
 // altars, ...), which the catalog's zone spawn lists miss. Only biomes the world spawns don't already give.
 // Read from the CreatureSpawner, SpawnArea and OfferingBowl components of every location and dungeon room in

@@ -9,13 +9,23 @@ export const KIND_LABEL: Record<ReqKind, string> = {
   pickup: 'Pick up', craft: 'Craft', pickable: 'Harvest', food: 'Eat', piece: 'Build', other: 'Achievement',
 };
 
+// Kinds that are reached once rather than counted; the rest show have / need even when the need is 1.
+const ONCE: ReadonlySet<ReqKind> = new Set(['world', 'worldkey', 'command', 'other']);
+
+export function reqValue(kind: ReqKind, have: number, need: number, ok: boolean): string {
+  if (ONCE.has(kind) && need <= 1 && have <= 1) return ok ? 'done' : 'not yet';
+  return fmt(Math.min(have, need)) + ' / ' + fmt(need);
+}
+
+export const killMod = (mod: number): string => mod > 0 ? ' (' + KILL_MODS[mod] + ')' : '';
+
 export interface Progress { done: number; total: number; frac: number; label: string; unlocked: boolean }
 
 export function reqTitle(r: Req): string {
   const [kind, key, , , mod, item] = r;
   switch (kind) {
     case 'stat': return humanize(key);
-    case 'kill': return name(key) + (mod > 0 ? ' (' + KILL_MODS[mod] + ')' : '');
+    case 'kill': return name(key) + killMod(mod);
     case 'other': return model.catalog.names['ach:' + key] || key;
     case 'pickable': return name(item || key);
     case 'piece': return name(key);

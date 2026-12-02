@@ -4,7 +4,7 @@ import { craftMats, lockInfo, readyOf } from '../src/lib/crafting';
 import { fmt, humanize } from '../src/lib/format';
 import { met } from '../src/lib/gameEnums';
 import { model } from '../src/lib/model.svelte';
-import { progressOf, reqTitle } from '../src/lib/progress';
+import { progressOf, reqTitle, reqValue } from '../src/lib/progress';
 import { prefs } from '../src/lib/view.svelte';
 import type { Req } from '../src/lib/types';
 import { NOT_CRAFTABLE_OPEN } from '../src/lib/reqGroups';
@@ -78,6 +78,23 @@ test('requirement titles name the thing, with the kill modifier', () => {
   expect(reqTitle(['craft', 'Bread', 1, GE, 0, '$item_bread'])).toBe('Bread');
   expect(reqTitle(['other', 'hunter', 1, GE, 0, null])).toBe('Hunter');
   expect(reqTitle(['stat', 'DeathByFreezing', 1, GE, 0, null])).toBe('Death By Freezing');
+});
+
+test('counted requirements show have / need even when the need is 1; one-off ones say done or not yet', () => {
+  expect(reqValue('kill', 0, 1, false)).toBe('0 / 1');
+  expect(reqValue('kill', 3, 1, true)).toBe('1 / 1');
+  expect(reqValue('craft', 4, 10, false)).toBe('4 / 10');
+  expect(reqValue('other', 0, 1, false)).toBe('not yet');
+  expect(reqValue('worldkey', 1, 1, true)).toBe('done');
+});
+
+test('a kill card links the enemy to the wiki and keeps the kill modifier outside the link', () => {
+  const troll: Req = ['kill', '$enemy_troll', 1, GE, 3, null];
+  setCatalog({ names: { '$enemy_troll': 'Troll' } });
+  const a = withAch([troll], [0]);
+  const html = renderHtml(ReqCard, { a, x: { r: troll, i: 0, have: 0, ok: false } });
+  expect(html).toMatch(/<span class="req-name"><a class="wiki" href="[^"]*search=Troll"[^>]*>Troll<svg[^]*?<\/a> \(ranged\)<\/span>/);
+  expect(html).toMatch(/>0 \/ 1</);
 });
 
 // Craft readiness: state.known (refreshed everywhere) wins over state.avail (the last check at a station).
