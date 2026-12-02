@@ -74,9 +74,10 @@ test('a wiki link searches the wiki for the name shown, or for the page the tabl
   expect(href(boar)).toBe('https://valheim.weirdgloop.org/w/Special:Search?search=Boar');
   expect(boar).toMatch(/target="_blank" rel="noopener"/);
   expect(boar).toMatch(/<svg class="ext"[^>]*aria-hidden="true"/);
+  expect(text(boar)).toBe('Boar, wiki, opens in a new tab'); // screen readers can't see the icon
   const summon = renderHtml(WikiLink, { tok: '$t_summon' });
   expect(href(summon)).toBe('https://valheim.weirdgloop.org/w/Special:Search?search=Spirit Caller');
-  expect(text(summon)).toBe('Spirit Boar (Spirit Caller summon)');
+  expect(text(summon)).toBe('Spirit Boar (Spirit Caller summon), wiki, opens in a new tab');
 });
 
 test('casts, moulds and fireworks link to the wiki page that lists them', () => {
