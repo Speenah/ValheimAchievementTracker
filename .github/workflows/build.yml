@@ -13,6 +13,10 @@ on:
       is_release:
         type: boolean
         default: false
+      # Notes for the release being built, which go first in CHANGELOG.md.
+      release_notes:
+        type: string
+        default: ''
 
 # Three jobs run side by side; a release (release.yml) waits for all three, so nothing ships with a failing check.
 jobs:
@@ -46,6 +50,8 @@ jobs:
       - name: Write changelog
         if: inputs.is_release
         uses: actions/github-script@v9
+        env:
+          RELEASE_NOTES: ${{ inputs.release_notes }}
         with:
           script: await require('./.github/scripts/changelog.js').write({ github, context, core })
 
