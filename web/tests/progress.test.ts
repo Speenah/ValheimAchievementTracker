@@ -97,6 +97,22 @@ test('a kill card links the enemy to the wiki and keeps the kill modifier outsid
   expect(html).toMatch(/>0 \/ 1</);
 });
 
+test('item and creature titles link to the wiki, as do the stations that make the item; stats do not', () => {
+  const bread: Req = ['craft', 'Bread', 1, GE, 0, '$item_bread'];
+  const deaths: Req = ['stat', 'Deaths', 5, GE, 0, null];
+  setCatalog({
+    achievements: [{ id: 'a', name: 'A', desc: '', reqs: [bread, deaths] }],
+    names: { '$item_bread': 'Bread', '$piece_oven': 'Stone Oven', '$item_flour': 'Barley Flour' },
+    recipes: { '$item_bread': [{ station: '$piece_oven', level: 1, enabled: true, upgradeOnly: false, mats: [['$item_flour', 10, 0]] }] },
+  });
+  setState({ ach: [[false, [0, 0]]] });
+  const a = model.idx.achs[0];
+  const links = (x: { r: Req; i: number }) =>
+    [...renderHtml(ReqCard, { a, x: { ...x, have: 0, ok: false } }).matchAll(/<a class="wiki"[^>]*>([^<]+)</g)].map((m) => m[1]);
+  expect(links({ r: bread, i: 0 })).toEqual(['Bread', 'Stone Oven', 'Barley Flour']);
+  expect(links({ r: deaths, i: 1 })).toEqual([]);
+});
+
 // Craft readiness: state.known (refreshed everywhere) wins over state.avail (the last check at a station).
 function withCraft(state: object) {
   setCatalog({

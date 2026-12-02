@@ -33,6 +33,16 @@ export function reqTitle(r: Req): string {
   }
 }
 
+// The thing a requirement is about, for a wiki link; null for stats, worlds, keys, commands and achievements.
+export function wikiTok(r: Req): string | null {
+  const [kind, key, , , , item] = r;
+  switch (kind) {
+    case 'kill': case 'piece': return key;
+    case 'craft': case 'food': case 'pickup': case 'pickable': return item || key;
+    default: return null;
+  }
+}
+
 export function progressOf(a: Ach): Progress {
   const st = model.state.ach[a.i];
   if (!st) return { done: 0, total: a.reqs.length, frac: 0, label: '', unlocked: false };
