@@ -4,8 +4,8 @@ import { model } from './model.svelte';
 import type { ItemStats, Req } from './types';
 
 type Sort = (a: ItemStats, b: ItemStats) => number;
-export type CategoryRule = [category: string, sub: string, test: (i: ItemStats) => boolean, sort: Sort];
-export interface Category { name: string; rank: number; sort?: Sort }
+type CategoryRule = [category: string, sub: string, test: (i: ItemStats) => boolean, sort: Sort];
+interface Category { name: string; rank: number; sort?: Sort }
 
 const isType = (i: ItemStats, t: number) => i.t === t || i.ao === t;
 const weapon = (i: ItemStats, sk: number) => i.sk === sk && i.an !== '' && i.dmg > 0;
@@ -18,7 +18,7 @@ const byShield: Sort = (a, b) => (b.blk - a.blk) || (b.tbb - a.tbb);
 const byDamage: Sort = (a, b) => b.dmg - a.dmg;
 const byDefault: Sort = (a, b) => (a.lsw - b.lsw) || (b.t - a.t); // recipe list weight, then item type
 
-export const CATEGORY_RULES: CategoryRule[] = [
+const CATEGORY_RULES: CategoryRule[] = [
   ['Food', 'Health food', (i) => hasFood(i, 0), byFood(0)],
   ['Food', 'Stamina food', (i) => hasFood(i, 1), byFood(1)],
   ['Food', 'Eitr food', (i) => hasFood(i, 2), byFood(2)],
@@ -48,7 +48,7 @@ export const CATEGORY_RULES: CategoryRule[] = [
   ['Tools', 'Materials', (i) => (i.t === IT.Material && !i.ap && !i.se) || i.t === IT.AmmoNonEquipable, byDefault],
   ['Tools', 'Fishing', (i) => i.sk === SK.Fishing || i.am === '$item_fishingbait', byDefault],
 ];
-export const CATEGORY_RANK: Record<string, number> = {};
+const CATEGORY_RANK: Record<string, number> = {};
 CATEGORY_RULES.forEach(([c, sub], n) => { CATEGORY_RANK[c + ' › ' + sub] ??= n; });
 
 const cache = new Map<string, Category>();
