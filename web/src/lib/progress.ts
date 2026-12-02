@@ -50,7 +50,7 @@ export function progressOf(a: Ach): Progress {
   let done = 0;
   a.reqs.forEach((r, i) => { if (met(r[3], vals[i] ?? 0, r[2])) done++; });
   const total = a.reqs.length;
-  let frac = total ? done / total : (st[0] ? 1 : 0);
+  let frac = total ? done / total : 0;
   let label = done + '/' + total;
   if (total === 1 && a.reqs[0][2] > 1) {
     const have = Math.min(vals[0] ?? 0, a.reqs[0][2]);

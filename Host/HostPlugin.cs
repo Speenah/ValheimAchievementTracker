@@ -217,8 +217,8 @@ namespace AchievementTracker
 #endif
                 if (text == null)
                 {
-                    code = m == null ? 503 : 404;
-                    text = "{\"error\":" + Http.JsonString(m == null ? "module not loaded: " + _lastError : "unknown endpoint") + "}";
+                    code = 404;
+                    text = "{\"error\":\"unknown endpoint\"}";
                 }
             }
             else
