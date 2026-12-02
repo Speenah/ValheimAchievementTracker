@@ -15,7 +15,7 @@ export interface Ach extends AchievementInfo {
   bgroup: string[];
 }
 
-export interface Index {
+interface Index {
   cookBy: Record<string, Cook[]>;
   fermentBy: Record<string, Ferment[]>;
   smeltBy: Record<string, Smelt[]>;

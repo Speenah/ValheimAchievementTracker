@@ -15,7 +15,7 @@ export type CardAch = Pick<Ach, 'i' | 'diff' | 'biomes'>;
 // Starts closed: unlike station groups, its key in `collapsed` marks it open.
 export const NOT_CRAFTABLE_OPEN = 'todo:notCraftable:open';
 
-export interface Group { name: string; key: string; items: ReqItem[]; maxLvl: number; near?: StationInfo }
+interface Group { name: string; key: string; items: ReqItem[]; maxLvl: number; near?: StationInfo }
 
 // Group key for a requirement under the given grouping.
 function groupOf(r: Req, mode: Level, route?: Route): Station {

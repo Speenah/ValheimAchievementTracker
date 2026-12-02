@@ -7,10 +7,10 @@ import { progressOf, reqTitle, type Progress } from './progress';
 import { prefs, view } from './view.svelte';
 
 export interface BiomeReq extends ReqItem { a: Ach; g: string; bs: string[] }
-export interface AchRow { a: Ach; p: Progress; pin: boolean; head?: string; ready: number }
-export interface BiomeRow { g: string; left: number; total: number; ready: number; head?: string }
+interface AchRow { a: Ach; p: Progress; pin: boolean; head?: string; ready: number }
+interface BiomeRow { g: string; left: number; total: number; ready: number; head?: string }
 
-export function passesFilter(a: Ach, p: Progress): boolean {
+function passesFilter(a: Ach, p: Progress): boolean {
   const { filter, hidden, pinned } = prefs;
   if (filter === 'hidden') return hidden.has(a.id);
   if (hidden.has(a.id)) return false;
@@ -26,7 +26,7 @@ export function emptyText(): string {
   return 'Nothing matches.';
 }
 
-export function readyCount(a: Ach): number {
+function readyCount(a: Ach): number {
   if (!model.state.avail) return 0;
   const vals = model.state.ach[a.i][1];
   let n = 0;
