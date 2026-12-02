@@ -2,8 +2,6 @@
 bin/
 obj/
 dist/
-# Written by release builds
-CHANGELOG.md
 
 # Editors and IDEs
 .vs/

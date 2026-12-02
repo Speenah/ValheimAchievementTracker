@@ -48,8 +48,8 @@
     <ItemGroup>
       <PackageWeb Include="$(WebDir)dist/**" />
       <PackageRoot Include="$(RepoRoot)README.md;$(RepoRoot)LICENSE;$(WebDir)public/icon.png" />
-      <!-- Release builds write CHANGELOG.md first (.github/scripts/changelog.js); Thunderstore shows it as the Changelog tab. -->
-      <PackageRoot Include="$(RepoRoot)CHANGELOG.md" Condition="Exists('$(RepoRoot)CHANGELOG.md')" />
+      <!-- Thunderstore shows it as the Changelog tab. -->
+      <PackageRoot Include="$(RepoRoot)dist/CHANGELOG.md" Condition="Exists('$(RepoRoot)dist/CHANGELOG.md')" />
     </ItemGroup>
 
     <RemoveDir Directories="$(PackageStageDir)" />

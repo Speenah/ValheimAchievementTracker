@@ -13,7 +13,6 @@ on:
       is_release:
         type: boolean
         default: false
-      # Notes for the release being built, which go first in CHANGELOG.md.
       release_notes:
         type: string
         default: ''

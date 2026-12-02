@@ -40,7 +40,9 @@ async function write({ github, context, core }) {
     .sort((a, b) => compareTags(b.tag_name, a.tag_name));
   const sections = [section(tag, process.env.RELEASE_NOTES), ...earlier.map(r => section(r.tag_name, r.body ?? ''))];
   const markdown = `# Changelog\n\n${sections.join('\n')}`;
-  fs.writeFileSync(path.join(process.env.GITHUB_WORKSPACE ?? '.', 'CHANGELOG.md'), markdown);
+  const dist = path.join(process.env.GITHUB_WORKSPACE ?? '.', 'dist');
+  fs.mkdirSync(dist, { recursive: true });
+  fs.writeFileSync(path.join(dist, 'CHANGELOG.md'), markdown);
   core.info(markdown);
 }
 

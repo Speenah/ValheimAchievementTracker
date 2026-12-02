@@ -45,7 +45,6 @@ jobs:
           gh api "repos/$GH_REPO/git/refs" -f ref="refs/tags/v$version" -f sha="$GITHUB_SHA" > /dev/null
           gh workflow run release.yml --ref "v$version" -f version="$version" -f title="$TITLE" -f notes="$NOTES"
 
-  # Made before the build, which writes them into CHANGELOG.md, so the zip and the release share one text.
   notes:
     if: github.ref_type == 'tag'
     runs-on: ubuntu-latest
