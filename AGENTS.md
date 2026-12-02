@@ -74,7 +74,7 @@ Dependabot opens a PR when the Valheim reference package updates, so a game upda
 compilation shows up as a failing build.
 A green build doesn't prove the mod works on the new game version: check it in game too.
 
-Endpoints: `/api/catalog`, `/api/state`, `/api/host` (module loaded, load count, last error), `/api/reload`
+Endpoints: `/api/catalog`, `/api/state`, `/api/host` (last error), `/api/reload`
 (Debug builds: reload the module now) and `/api/rebuild` (force a catalog rebuild).
 The log line "Mod-added requirements: N (...)" shows the mod scan's result and time.
 

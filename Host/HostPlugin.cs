@@ -29,7 +29,6 @@ namespace AchievementTracker
             public Action Tick;
             public Func<string, string, string> Handle;
             public Action Dispose;
-            public string Name;
         }
 
         private volatile Loaded _module;
@@ -49,7 +48,7 @@ namespace AchievementTracker
             _port = Config.Bind("Server", "Port", 8787, "Port for the tracker page: http://localhost:<port>/");
             _tick = Config.Bind("Server", "RefreshSeconds", 1f, "How often the game data snapshot is rebuilt.");
             var builtIn = new TrackerModule(Logger, _pluginDir);
-            _module = new Loaded { Tick = builtIn.Tick, Handle = builtIn.Handle, Dispose = builtIn.Dispose, Name = "built-in" };
+            _module = new Loaded { Tick = builtIn.Tick, Handle = builtIn.Handle, Dispose = builtIn.Dispose };
 #if DEBUG
             DevAwake();
 #endif
@@ -184,7 +183,7 @@ namespace AchievementTracker
         {
             var reason = code switch
             {
-                200 => "OK", 400 => "Bad Request", 403 => "Forbidden", 404 => "Not Found", 503 => "Service Unavailable", _ => "Error"
+                200 => "OK", 400 => "Bad Request", 403 => "Forbidden", 404 => "Not Found", _ => "Error"
             };
             if (!type.Contains("charset") && (type.StartsWith("text") || type == "application/json")) type += "; charset=utf-8";
             var h = Encoding.ASCII.GetBytes(
@@ -202,23 +201,20 @@ namespace AchievementTracker
 
             if (path == "/api/host")
             {
-                var m = _module;
-                text = "{\"module\":" + (m != null ? "true" : "false") +
-                    ",\"name\":" + Http.JsonString(m?.Name ?? "") +
-                    ",\"error\":" + Http.JsonString(_lastError) + "}";
+                text = "{\"error\":" + Http.JsonString(_lastError) + "}";
             }
             else if (path.StartsWith("/api/"))
             {
                 var m = _module;
 #if DEBUG
-                text = DevRespond(path) ?? m?.Handle(path, query);
+                text = DevRespond(path) ?? m.Handle(path, query);
 #else
-                text = m?.Handle(path, query);
+                text = m.Handle(path, query);
 #endif
                 if (text == null)
                 {
-                    code = m == null ? 503 : 404;
-                    text = "{\"error\":" + Http.JsonString(m == null ? "module not loaded: " + _lastError : "unknown endpoint") + "}";
+                    code = 404;
+                    text = "{\"error\":\"unknown endpoint\"}";
                 }
             }
             else

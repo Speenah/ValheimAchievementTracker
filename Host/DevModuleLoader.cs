@@ -62,12 +62,11 @@ namespace AchievementTracker
 
                 // Give every load a unique assembly name so Mono treats it as a new assembly.
                 _loadCount++;
-                string newName;
                 using (var input = new MemoryStream(dll))
                 using (var asmDef = Mono.Cecil.AssemblyDefinition.ReadAssembly(input))
                 using (var output = new MemoryStream())
                 {
-                    newName = asmDef.Name.Name + "-" + DateTime.UtcNow.Ticks;
+                    var newName = asmDef.Name.Name + "-" + DateTime.UtcNow.Ticks;
                     asmDef.Name.Name = newName;
                     asmDef.Write(output);
                     dll = output.ToArray();
@@ -80,8 +79,7 @@ namespace AchievementTracker
                 {
                     Tick = (Action)Delegate.CreateDelegate(typeof(Action), inst, Method(type, "Tick")),
                     Handle = (Func<string, string, string>)Delegate.CreateDelegate(typeof(Func<string, string, string>), inst, Method(type, "Handle")),
-                    Dispose = (Action)Delegate.CreateDelegate(typeof(Action), inst, Method(type, "Dispose")),
-                    Name = newName
+                    Dispose = (Action)Delegate.CreateDelegate(typeof(Action), inst, Method(type, "Dispose"))
                 };
                 var old = _module;
                 _module = next;
