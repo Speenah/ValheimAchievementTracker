@@ -42,11 +42,11 @@ export function biomeGroupOf(bs: string[]): string { return bs.length === 1 ? bs
 
 // Natural, location and dungeon spawns and raids from game data, then overrides.
 export function creatureInfo(tok: string): CreatureInfo {
-  let nat = 0, raid = 0, boss = false;
+  let nat = 0, boss = false;
   const raids = new Set<string>(), prefabs: string[] = [];
   for (const [pf, v] of Object.entries(model.catalog.creatures || {})) {
     if (v[0] !== tok) continue;
-    prefabs.push(pf); nat |= v[2]; raid |= v[3]; boss ||= v[4];
+    prefabs.push(pf); nat |= v[2]; boss ||= v[4];
     for (const r of v[5]) raids.add(r);
   }
   const o = CREATURE_OVERRIDES[tok];

@@ -19,7 +19,7 @@ dotnet build Host -c Release
 dotnet test Tests -c Release       # unit tests (xUnit, net48; off Windows under Mono)
 cd web; npm ci                     # once, and after package-lock.json changes (the Package target runs it too)
 npm test                           # page unit tests (web/tests/*.test.ts, Vitest)
-npm run check                      # page type check (svelte-check, .ts and .svelte)
+npm run check                      # page type check (svelte-check) and lint (ESLint), .ts and .svelte
 npm run dev                        # page dev server with hot reload on http://localhost:5173/, /api passed to the game on 8787
 dotnet tool restore                # once: installs jb from .config/dotnet-tools.json
 dotnet jb inspectcode AchievementTracker.sln -o=<scratch>\inspect.sarif -e=WARNING --no-swea
@@ -34,7 +34,7 @@ The repo is kept at zero warnings; hints and suggestions are fine to leave.
 Suppress a false positive with a scoped `// ReSharper disable <Id>` comment that says why.
 The jb version is pinned at 2026.2.x because 2026.3 needs the .NET 10 SDK.
 inspectcode exits 0 even when it finds something, so a script has to check its SARIF output.
-The page is TypeScript; `npm run check` is its type check, and it has no other linter.
+The page is TypeScript; `npm run check` runs svelte-check and ESLint (typescript-eslint type-checked rules, eslint-plugin-svelte), both with zero warnings allowed.
 The unit tests run outside the game, and no game code can run there:
 the Valheim reference package holds reference assemblies only, so touching a game type fails to load.
 Logic worth testing takes plain inputs (records, strings, numbers), and a thin adapter in the module fills them from game objects.

@@ -13,7 +13,7 @@ const POLL_MS = 1000;
 async function getJson<T>(url: string): Promise<T> {
   const r = await fetch(url, { cache: 'no-store' });
   if (!r.ok) throw new Error((await r.text()) || String(r.status));
-  return r.json();
+  return r.json() as Promise<T>;
 }
 
 async function poll() {
@@ -39,8 +39,8 @@ async function poll() {
     try { host = await getJson('/api/host'); } catch { /* the game isn't running */ }
     model.offline = host ? 'Tracker module problem: ' + (host.error || 'not loaded') : 'Game not reachable. Is Valheim running with the tracker installed?';
   }
-  setTimeout(poll, POLL_MS);
+  setTimeout(() => void poll(), POLL_MS);
 }
 
 mount(App, { target: document.body });
-poll();
+void poll();
