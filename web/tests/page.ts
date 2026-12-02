@@ -18,11 +18,11 @@ const emptyState = (): State => ({
 
 // Test data leaves out fields the code under test doesn't read, so these take plain objects.
 export function setCatalog(catalog: object = {}) {
-  loadCatalog({ ...emptyCatalog(), ...catalog } as Catalog);
+  loadCatalog({ ...emptyCatalog(), ...catalog });
 }
 
 export function setState(state: object = {}) {
-  model.state = { ...emptyState(), ...state } as State;
+  model.state = { ...emptyState(), ...state };
 }
 
 // Adds test-only entries to a hand-maintained table until the test ends.

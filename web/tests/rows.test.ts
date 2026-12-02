@@ -11,7 +11,7 @@ import { biomeReqs } from '../src/render/list';
 import NearbyStations from '../src/components/NearbyStations.svelte';
 import { renderHtml, setCatalog, setState } from './page';
 
-const rows: Record<string, unknown[]> = JSON.parse(readFileSync(new URL('../../Tests/fixtures/rows.json', import.meta.url), 'utf8'));
+const rows = JSON.parse(readFileSync(new URL('../../Tests/fixtures/rows.json', import.meta.url), 'utf8')) as Record<string, unknown[]>;
 const used = new Set<string>();
 const row = <T = unknown[]>(name: string): T => { used.add(name); expect(rows[name], `rows.json has no '${name}'`).toBeDefined(); return rows[name] as T; };
 

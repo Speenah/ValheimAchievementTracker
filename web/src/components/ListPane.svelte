@@ -22,5 +22,6 @@
     <input type="search" placeholder={prefs.listMode === 'biome' ? 'Search requirements or achievements…' : 'Search achievements or items…'} autocomplete="off" bind:value={view.search}>
     <Segmented options={FILTERS} value={prefs.filter} onchange={setFilter} />
   </div>
+  <!-- eslint-disable-next-line svelte/no-at-html-tags -- renderers escape game text with esc(); goes away when the pane is a component -->
   <ul class="ach-list">{#if model.state && model.idx}{@html listHtml()}{/if}</ul>
 </aside>

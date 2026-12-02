@@ -2,7 +2,7 @@ import { SvelteSet } from 'svelte/reactivity';
 
 // What the viewer picked. Prefs persist in localStorage under 'at.<key>'; the rest lasts until a reload.
 
-function load<T>(k: string, d: T): T { try { const v = localStorage.getItem('at.' + k); return v == null ? d : JSON.parse(v); } catch { return d; } }
+function load<T>(k: string, d: T): T { try { const v = localStorage.getItem('at.' + k); return v == null ? d : JSON.parse(v) as T; } catch { return d; } }
 export function save(k: string, v: unknown) { try { localStorage.setItem('at.' + k, JSON.stringify(v)); } catch { /* storage blocked: prefs last until a reload */ } }
 
 export type Filter = 'todo' | 'pinned' | 'done' | 'all' | 'hidden';
@@ -32,5 +32,6 @@ export const view = $state({
   expanded: new SvelteSet<string>(),
   showDone: false,
   // Requirements that just progressed, as 'achievement:requirement' indexes. Not reactive: cleared once shown.
+  // eslint-disable-next-line svelte/prefer-svelte-reactivity -- cleared right after each render, so changes must not re-render
   flashKeys: new Set<string>(),
 });
