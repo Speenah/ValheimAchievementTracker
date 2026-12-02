@@ -19,4 +19,5 @@ export default defineConfig({
     rolldownOptions: { output: { entryFileNames: 'app.js', assetFileNames: '[name][extname]' } },
   },
   test: { include: ['tests/**/*.test.ts'] },
+  resolve: process.env.VITEST ? { conditions: ['browser'] } : undefined,
 });
