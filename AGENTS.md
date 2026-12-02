@@ -207,3 +207,8 @@ The manifest's `dependencies` pins a BepInExPack_Valheim version; bump it when a
 ## Repo conventions
 
 - LF line endings everywhere, enforced by `.gitattributes`. Scripted rewrites must not write CRLF.
+- Svelte's AI tooling is committed for Claude Code: the `svelte` MCP server (`.mcp.json`, `npx @sveltejs/mcp`), the
+  `svelte-code-writer` and `svelte-core-bestpractices` skills (`.claude/skills/`) and the `svelte-file-editor` subagent
+  (`.claude/agents/`). Use them for `.svelte` and `.svelte.ts` files. The skills and subagent are copies of
+  `plugins/claude/svelte` in sveltejs/ai-tools; update them by copying that folder again.
+  The server needs svelte.dev reachable; `NODE_USE_ENV_PROXY=1` lets it use a proxy set in `HTTPS_PROXY`, as in cloud sessions.
