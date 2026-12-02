@@ -1,11 +1,12 @@
 <script lang="ts">
   import { cardChips } from '../../lib/chips';
+  import { justProgressed } from '../../lib/feed.svelte';
+  import { flash } from '../../lib/flash';
   import { fmt } from '../../lib/format';
   import { model, type ReqItem } from '../../lib/model.svelte';
   import { KIND_LABEL, reqTitle } from '../../lib/progress';
   import type { CardAch } from '../../lib/reqGroups';
   import { hasSources } from '../../lib/sources';
-  import { view } from '../../lib/view.svelte';
   import Chip from '../Chip.svelte';
   import ReadyBadge from './ReadyBadge.svelte';
   import Sources from './Sources.svelte';
@@ -17,6 +18,7 @@
 
   let { a, x }: { a: CardAch; x: ReqItem } = $props();
   const r = $derived(x.r);
+  const key = $derived(a.i + ':' + x.i);
   const need = $derived(r[2]);
   const chips = $derived(cardChips(r, a.biomes[x.i]));
   const mod = $derived(model.idx.modded.get(r[1]));
@@ -25,8 +27,8 @@
   const src = $derived(!x.ok && (blocked || hasSources(r, x.route)));
 </script>
 
-<div class={['req', x.ok && 'met', view.flashKeys.has(a.i + ':' + x.i) && 'flash']}>
-  <div class="req-top"><span class="check">{x.ok ? '✓' : ''}</span><span class="req-name">{reqTitle(r)}</span><span class="req-kind">{KIND_LABEL[r[0]] || r[0]}</span>{#if mod}<span class="modtag" title={MOD_TIP}>{mod}</span>{/if}{#if chips.length}<span class="biomes">{#each chips as c, k (k)}<Chip kind="biome" tone={c.tone} tip={c.tip}>{c.text}</Chip>{/each}</span>{/if}{#if !x.ok}<ReadyBadge {x} />{/if}{#if x.alsoAt}<span class="also">also at {x.alsoAt}</span>{/if}{#if !x.ok && now != null}<span class="current" title={CURRENT_TIP}>now {fmt(now)}/{fmt(need)}</span>{/if}<span class="req-val">{need > 1 || x.have > 1 ? fmt(Math.min(x.have, need)) + ' / ' + fmt(need) : x.ok ? 'done' : 'not yet'}</span></div>
+<div class={['req', x.ok && 'met']} {@attach flash(justProgressed(key))}>
+  <div class="req-top"><span class="check">{x.ok ? '✓' : ''}</span><span class="req-name">{reqTitle(r)}</span><span class="req-kind">{KIND_LABEL[r[0]] || r[0]}</span>{#if mod}<span class="modtag" title={MOD_TIP}>{mod}</span>{/if}{#if chips.length}<span class="biomes">{#each chips as c (c.text)}<Chip kind="biome" tone={c.tone} tip={c.tip}>{c.text}</Chip>{/each}</span>{/if}{#if !x.ok}<ReadyBadge {x} />{/if}{#if x.alsoAt}<span class="also">also at {x.alsoAt}</span>{/if}{#if !x.ok && now != null}<span class="current" title={CURRENT_TIP}>now {fmt(now)}/{fmt(need)}</span>{/if}<span class="req-val">{need > 1 || x.have > 1 ? fmt(Math.min(x.have, need)) + ' / ' + fmt(need) : x.ok ? 'done' : 'not yet'}</span></div>
   {#if src}
     <div class="src">
       {#if blocked && a.diff === 'Any'}<div class="note bad">Recorded {fmt(x.raw!)}× in raw stats but not for achievements. The game blocked credit (cheat flag, or a mod setting).</div>{/if}

@@ -31,9 +31,6 @@ export const view = $state({
   search: '',
   expanded: new SvelteSet<string>(),
   showDone: false,
-  // Requirements that just progressed, as 'achievement:requirement' indexes. Not reactive: cleared once shown.
-  // eslint-disable-next-line svelte/prefer-svelte-reactivity -- cleared right after each render, so changes must not re-render
-  flashKeys: new Set<string>(),
 });
 
 function toggle(set: Set<string>, k: string) { if (!set.delete(k)) set.add(k); }
