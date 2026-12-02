@@ -1,7 +1,9 @@
 // Sets the page's catalog and state to small hand-made values, filling in empty defaults, as poll() would after a fetch.
+import type { Component } from 'svelte';
+import { render } from 'svelte/server';
 import { onTestFinished } from 'vitest';
 import { loadCatalog } from '../src/lib/catalogIndex';
-import { model } from '../src/lib/model';
+import { model } from '../src/lib/model.svelte';
 import type { Catalog, State } from '../src/lib/types';
 
 const emptyCatalog = (): Catalog => ({
@@ -27,4 +29,9 @@ export function setState(state: object = {}) {
 export function addEntries<T>(table: Record<string, T>, entries: Record<string, T>) {
   Object.assign(table, entries);
   onTestFinished(() => { for (const k of Object.keys(entries)) delete table[k]; });
+}
+
+// A component's HTML as the server renders it, without Svelte's hydration markers.
+export function renderHtml<P extends Record<string, unknown>>(component: Component<P>, props?: P): string {
+  return render(component, { props: props ?? ({} as P) }).body.replace(/<!--.*?-->/g, '');
 }

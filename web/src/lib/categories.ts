@@ -1,6 +1,6 @@
 // Item categories and crafting-list order: the same rules and order as My Little UI's crafting tabs, built from game item data.
 import { IT, SK } from './gameEnums';
-import { model } from './model';
+import { model } from './model.svelte';
 import type { ItemStats, Req } from './types';
 
 type Sort = (a: ItemStats, b: ItemStats) => number;

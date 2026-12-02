@@ -7,9 +7,9 @@ import {
 } from '../lib/crafting';
 import { esc, fmt, humanize } from '../lib/format';
 import { met } from '../lib/gameEnums';
-import { model, name, type Ach, type ReqItem, type Route } from '../lib/model';
+import { model, name, type Ach, type ReqItem, type Route } from '../lib/model.svelte';
 import { KIND_LABEL, progressOf, reqTitle } from '../lib/progress';
-import { prefs, view, type GroupBy } from '../lib/view';
+import { prefs, view, type GroupBy } from '../lib/view.svelte';
 import type { Mat, Req } from '../lib/types';
 import { biomeReqs, type BiomeReq } from './list';
 

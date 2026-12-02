@@ -2,7 +2,7 @@
 // (incl. ValheimPlus chests), refreshed at a station or with a build tool; unlocks refresh everywhere.
 import { BIOME_RANK, creatureInfo } from './biomes';
 import { KIND_LABEL } from './progress';
-import { model, name, type ReqItem, type Route } from './model';
+import { model, name, type ReqItem, type Route } from './model.svelte';
 import type { RecipeInfo, Req, StationInfo } from './types';
 
 export type Ready = 'now' | 'mats' | null;

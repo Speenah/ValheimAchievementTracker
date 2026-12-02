@@ -1,6 +1,6 @@
 import { biomeGroupOf, reqBiomes } from './biomes';
 import { clearCategoryCache } from './categories';
-import { model, type Cook, type Ferment, type Piece, type Smelt } from './model';
+import { model, type Cook, type Ferment, type Piece, type Smelt } from './model.svelte';
 import { categorize, reqTitle } from './progress';
 import type { Catalog } from './types';
 

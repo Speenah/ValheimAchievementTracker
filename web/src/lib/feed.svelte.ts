@@ -1,8 +1,8 @@
 // The Recent progress feed, from the difference between one state and the next.
 import { met } from './gameEnums';
-import { model } from './model';
+import { model } from './model.svelte';
 import { KIND_LABEL, reqTitle } from './progress';
-import { view } from './view';
+import { view } from './view.svelte';
 import type { State } from './types';
 
 export interface FeedEntry {
@@ -19,7 +19,7 @@ export interface FeedEntry {
 
 type NewEntry = Pick<FeedEntry, 'label'> & Partial<Pick<FeedEntry, 'delta' | 'ach' | 'nowMet' | 'unlock'>>;
 
-export let feed: FeedEntry[] = [];
+export const feed = $state<FeedEntry[]>([]);
 let prevValues: [boolean, number[]][] | null = null;
 // One per state update, so a stat shared by several achievements is added once.
 let feedTick = 0;
@@ -65,5 +65,5 @@ function pushFeed(e: NewEntry) {
     return;
   }
   feed.unshift({ ...e, delta: e.delta ?? 0, nowMet: !!e.nowMet, t: now, t0: now, tick: feedTick, achs: e.ach ? [e.ach] : [] });
-  feed = feed.slice(0, 40);
+  feed.splice(40);
 }
