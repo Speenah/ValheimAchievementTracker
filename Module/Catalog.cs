@@ -7,7 +7,6 @@ namespace AchievementTracker
 {
     internal sealed record Catalog(
         int V,
-        string Built,
         List<AchievementInfo> Achievements,
         Dictionary<string, string> Modded,            // requirement key -> mod that added it
         Dictionary<string, List<RecipeInfo>> Recipes, // item token -> recipes
@@ -68,6 +67,5 @@ namespace AchievementTracker
         string Tool,
         string Cat,
         string Station,
-        bool Enabled,
         List<object[]> Mats);
 }

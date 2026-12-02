@@ -23,11 +23,6 @@ namespace AchievementTracker
         private Player _catalogPlayer;
         private int _catalogShape = -1;
 
-        // Timing, reported in /api/state so the cost is visible.
-        private readonly System.Diagnostics.Stopwatch _sw = new();
-        private double _lastTickMs, _maxTickMs, _catalogMs;
-        private int _ticks;
-
         // Skip all work when no page has asked for data recently (nobody is watching).
         private long _lastRequestTicks = DateTime.UtcNow.Ticks;
         private static readonly long IdleAfter = TimeSpan.FromSeconds(5).Ticks;
@@ -86,7 +81,6 @@ namespace AchievementTracker
                 _stateJson = Json.Write(new NotReady(Ok: false, Reason: "Waking up…", CatalogV: _catalogVersion));
                 return;
             }
-            _sw.Restart();
             var shape = Shape();
             if (_rebuild || player != _catalogPlayer || shape != _catalogShape)
             {
@@ -94,13 +88,9 @@ namespace AchievementTracker
                 BuildCatalog();
                 _catalogPlayer = player;
                 _catalogShape = shape;
-                _catalogMs = _sw.Elapsed.TotalMilliseconds;
-                _sw.Restart();
             }
             UpdateAvailability(player, Game.instance.GetPlayerProfile());
             BuildState(player);
-            _lastTickMs = _sw.Elapsed.TotalMilliseconds;
-            if (++_ticks > 3) _maxTickMs = Math.Max(_maxTickMs, _lastTickMs);
         }
 
         // Changes when dynamic achievements get (re)populated, so the catalog follows.
@@ -376,7 +366,6 @@ namespace AchievementTracker
                         Tool: toolTok,
                         Cat: p.m_category.ToString(),
                         Station: StationTok(p.m_craftingStation),
-                        Enabled: p.m_enabled,
                         Mats: Mats(p.m_resources));
                 }
             }
@@ -385,7 +374,6 @@ namespace AchievementTracker
             foreach (var tok in _itemByToken.Keys) Name(tok);
             _catalogJson = Json.Write(new Catalog(
                 V: ++_catalogVersion,
-                Built: DateTime.Now.ToString("HH:mm:ss", CultureInfo.InvariantCulture),
                 Achievements: achievements,
                 Modded: ModdedRequirements(),
                 Recipes: recipeInfo,
@@ -574,10 +562,7 @@ namespace AchievementTracker
                 Stations: Stations(player),
                 Avail: _avail,
                 ChestDist: chestDist,
-                Known: _known,
-                // Bytes is the size of the previous state: this one's isn't known until it's written.
-                Perf: new Perf(TickMs: (float)_lastTickMs, MaxTickMs: (float)_maxTickMs, CatalogMs: (float)_catalogMs,
-                    AvailMs: (float)_availMs, Bytes: _stateJson.Length)));
+                Known: _known));
         }
 
         // Best-ever stats and the running stat they keep the maximum of, so the page can show where the current run stands.

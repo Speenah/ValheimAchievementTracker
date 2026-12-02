@@ -43,7 +43,7 @@ beforeEach(() => {
       '$item_knife': [{ station: '$piece_workbench', level: 1, amount: 1, enabled: true, upgradeOnly: false, mats: [['$item_wood', 2, 0]] }],
     },
     smelt: [['$item_iron', '$smelter', '$item_ironore', 'smelter']],
-    pieces: { piece_workbench: { name: '$piece_workbench', tool: '$item_hammer', cat: 'Crafting', station: '', enabled: true, mats: [['$item_wood', 10, 0]] } },
+    pieces: { piece_workbench: { name: '$piece_workbench', tool: '$item_hammer', cat: 'Crafting', station: '', mats: [['$item_wood', 10, 0]] } },
     creatures: { Boar: ['$enemy_boar', 'Boar', MEADOWS, 0, false, []], Troll: ['$enemy_troll', 'Troll', FOREST, 0, false, []], Neck: ['$enemy_neck', 'Neck', MEADOWS, 0, false, []] },
     names: {
       '$item_sword': 'Iron sword', '$item_knife': 'Flint knife', '$piece_workbench': 'Workbench', '$piece_forge': 'Forge', '$item_hammer': 'Hammer',

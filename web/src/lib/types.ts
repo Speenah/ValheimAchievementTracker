@@ -60,13 +60,11 @@ export interface PieceInfo {
   tool: string;
   cat: string;
   station: string;
-  enabled: boolean;
   mats: Mat[];
 }
 
 export interface Catalog {
   v: number;
-  built: string;
   achievements: AchievementInfo[];
   modded: Record<string, string>;
   recipes: Record<string, RecipeInfo[]>;
@@ -98,7 +96,6 @@ export interface StationInfo {
 interface AvailabilityInfo {
   time: string;
   station: string;
-  stationTok: string;
   level: number;
   tool: string;
   items: Record<string, AvailItem>;
