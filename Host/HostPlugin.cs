@@ -29,7 +29,6 @@ namespace AchievementTracker
             public Action Tick;
             public Func<string, string, string> Handle;
             public Action Dispose;
-            public string Name;
         }
 
         private volatile Loaded _module;
@@ -49,7 +48,7 @@ namespace AchievementTracker
             _port = Config.Bind("Server", "Port", 8787, "Port for the tracker page: http://localhost:<port>/");
             _tick = Config.Bind("Server", "RefreshSeconds", 1f, "How often the game data snapshot is rebuilt.");
             var builtIn = new TrackerModule(Logger, _pluginDir);
-            _module = new Loaded { Tick = builtIn.Tick, Handle = builtIn.Handle, Dispose = builtIn.Dispose, Name = "built-in" };
+            _module = new Loaded { Tick = builtIn.Tick, Handle = builtIn.Handle, Dispose = builtIn.Dispose };
 #if DEBUG
             DevAwake();
 #endif
@@ -202,8 +201,7 @@ namespace AchievementTracker
 
             if (path == "/api/host")
             {
-                text = "{\"name\":" + Http.JsonString(_module.Name) +
-                    ",\"error\":" + Http.JsonString(_lastError) + "}";
+                text = "{\"error\":" + Http.JsonString(_lastError) + "}";
             }
             else if (path.StartsWith("/api/"))
             {
