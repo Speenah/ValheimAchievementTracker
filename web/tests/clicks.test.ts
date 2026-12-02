@@ -23,6 +23,8 @@ const saved = (k: string): unknown => JSON.parse(localStorage.getItem('at.' + k)
 const list = () => document.querySelector<HTMLElement>('.ach-list')!;
 const detail = () => document.querySelector<HTMLElement>('.detail-pane')!;
 const sections = () => [...detail().querySelectorAll('.grp-h .station')].map((e) => e.textContent);
+// Text as seen on screen, without what only screen readers get.
+const shown = (e: Element) => { const c = e.cloneNode(true) as Element; c.querySelectorAll('.sr-only').forEach((s) => s.remove()); return c.textContent; };
 const listText = () => [...list().querySelectorAll('li')].map((e) => e.textContent);
 
 beforeEach(() => {
@@ -88,13 +90,13 @@ test('the materials list totals what everything left needs', async () => {
   const head = within(detail()).getByText('Materials for everything left').parentElement!;
   expect(head.textContent).toContain('3 items · 2 materials, 1 short');
   await userEvent.click(within(head).getByRole('button', { name: 'Show' }));
-  expect([...detail().querySelectorAll('.shopping .mat')].map((e) => e.textContent)).toEqual(['Iron 0/20', 'Wood 12/12']);
+  expect([...detail().querySelectorAll('.shopping .mat')].map(shown)).toEqual(['Iron 0/20', 'Wood 12/12']);
   expect(saved('shopOpen')).toBe(true);
 });
 
 test('a material that can be made expands into its recipe, but not when its wiki link is clicked', async () => {
   const chip = () => detail().querySelector<HTMLElement>('.reqs .mat.expand')!;
-  await userEvent.click(within(chip()).getByRole('link', { name: 'Iron' }));
+  await userEvent.click(within(chip()).getByRole('link', { name: 'Iron, wiki, opens in a new tab' }));
   expect(detail().querySelector('.sub')).toBeNull();
   await userEvent.click(chip());
   expect(detail().querySelector('.sub')!.textContent).toContain('Smelter');

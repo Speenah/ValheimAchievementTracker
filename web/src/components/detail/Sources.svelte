@@ -1,6 +1,6 @@
 <script lang="ts">
   import { humanize } from '../../lib/format';
-  import { model, name, type Route } from '../../lib/model.svelte';
+  import { model, type Route } from '../../lib/model.svelte';
   import { creatureEvents } from '../../lib/reqGroups';
   import { openAch } from '../../lib/view.svelte';
   import type { Req } from '../../lib/types';
@@ -20,7 +20,7 @@
   <MakeRows {tok} {path} {route} />
 {:else if kind === 'piece'}
   {#each model.idx.piecesBy[key] || [] as p (p.prefab)}
-    <div class="src-row"><span class="station">{name(p.tool)}</span><span class="arrow">›</span>{humanize(p.cat)}{#if p.station}<span class="muted">· near</span><span class="station">{name(p.station)}</span>{/if}</div>
+    <div class="src-row"><span class="station"><WikiLink tok={p.tool} /></span><span class="arrow">›</span>{humanize(p.cat)}{#if p.station}<span class="muted">· near</span><span class="station"><WikiLink tok={p.station} /></span>{/if}</div>
     <MatRow mats={p.mats} path={path + 'p'} />
   {:else}
     <div class="muted">Not in any build menu right now.</div>

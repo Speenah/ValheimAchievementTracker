@@ -3,9 +3,11 @@ import { beforeEach, expect, test } from 'vitest';
 import Banner from '../src/components/Banner.svelte';
 import Header from '../src/components/Header.svelte';
 import NearbyStations from '../src/components/NearbyStations.svelte';
+import WikiLink from '../src/components/WikiLink.svelte';
 import { model } from '../src/lib/model.svelte';
+import { WIKI_PAGES } from '../src/lib/tables';
 import { prefs } from '../src/lib/view.svelte';
-import { renderHtml, setCatalog, setState } from './page';
+import { addEntries, renderHtml, setCatalog, setState } from './page';
 
 const ach = (id: string) => ({ id, name: id, desc: '', reqs: [['kill', '$t_' + id, 1, 0, 0, null]] });
 const text = (html: string) => html.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
@@ -62,4 +64,34 @@ test('nearby stations are nearest first, and cooking stations say who gets the c
   expect(html.indexOf('Oven')).toBeLessThan(html.indexOf('Forge'));
   expect(html).toContain('<div class="own no">✗ Owned by Bjorn, so items taken off here count for them, not you</div>');
   expect(html).toContain('<span class="lvl">level 3</span>');
+});
+
+test('a wiki link searches the wiki for the name shown, or for the page the table names, and opens a new tab', () => {
+  setCatalog({ names: { '$enemy_boar': 'Boar', '$t_summon': 'Spirit Boar (Spirit Caller summon)' } });
+  addEntries(WIKI_PAGES, { '$t_summon': 'Spirit Caller' });
+  const href = (html: string) => decodeURIComponent(/href="([^"]+)"/.exec(html)![1]);
+  const boar = renderHtml(WikiLink, { tok: '$enemy_boar' });
+  expect(href(boar)).toBe('https://valheim.weirdgloop.org/w/Special:Search?search=Boar');
+  expect(boar).toMatch(/target="_blank" rel="noopener"/);
+  expect(boar).toMatch(/<svg class="ext"[^>]*aria-hidden="true"/);
+  expect(text(boar)).toBe('Boar, wiki, opens in a new tab'); // screen readers can't see the icon
+  const summon = renderHtml(WikiLink, { tok: '$t_summon' });
+  expect(href(summon)).toBe('https://valheim.weirdgloop.org/w/Special:Search?search=Spirit Caller');
+  expect(text(summon)).toBe('Spirit Boar (Spirit Caller summon), wiki, opens in a new tab');
+});
+
+test('casts, moulds and fireworks link to the wiki page that lists them', () => {
+  setCatalog({ names: { '$t_cast': 'Cast: Nord Sword', '$t_mould': 'Mould: Nord Sword', '$t_rocket': 'Blue Fireworks', '$t_sword': 'Nord Sword' } });
+  const page = (tok: string) => new URL(/href="([^"]+)"/.exec(renderHtml(WikiLink, { tok }))![1].replace(/&amp;/g, '&')).searchParams.get('search');
+  expect(page('$t_cast')).toBe('Moulds');
+  expect(page('$t_mould')).toBe('Moulds');
+  expect(page('$t_rocket')).toBe('Fireworks');
+  expect(page('$t_sword')).toBe('Nord Sword');
+});
+
+test('things another mod adds are not wiki links: the wiki only covers the base game', () => {
+  setCatalog({ names: { '$t_bush': 'Raspberry Bush' }, modded: { '$t_bush': 'PlantEverything' } });
+  const html = renderHtml(WikiLink, { tok: '$t_bush' });
+  expect(html).not.toContain('<a');
+  expect(text(html)).toBe('Raspberry Bush');
 });
