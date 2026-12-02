@@ -102,6 +102,7 @@ jobs:
     environment: nexus
     permissions:
       contents: read
+      pull-requests: read
     steps:
       - uses: actions/checkout@v7
         with:
@@ -126,9 +127,10 @@ jobs:
         env:
           NEXUS_API_KEY: ${{ secrets.NEXUS_API_KEY }}
           NEXUS_FILE_ID: ${{ vars.NEXUS_FILE_ID }}
+          NEXUS_MOD_ID: ${{ vars.NEXUS_MOD_ID }}
           VERSION: ${{ steps.zip.outputs.version }}
         with:
-          script: await require('./.github/scripts/nexus.js').check({ core })
+          script: await require('./.github/scripts/nexus.js').check({ github, context, core })
 
       # Pinned by commit because its tags can be moved.
       - name: Upload to Nexus Mods
@@ -142,6 +144,17 @@ jobs:
           display_name: Achievement Tracker
           update_mod_version: true
           archive_existing_version: true
+
+      - name: Add changelog on Nexus Mods
+        if: steps.nexus.outputs.changelog != '' && steps.nexus.outputs.is_changelog_added != 'true'
+        uses: actions/github-script@v9
+        env:
+          NEXUS_API_KEY: ${{ secrets.NEXUS_API_KEY }}
+          NEXUS_MOD_ID: ${{ vars.NEXUS_MOD_ID }}
+          VERSION: ${{ steps.zip.outputs.version }}
+          CHANGELOG: ${{ steps.nexus.outputs.changelog }}
+        with:
+          script: await require('./.github/scripts/nexus.js').addChangelog({ core })
 
   thunderstore:
     needs: release
