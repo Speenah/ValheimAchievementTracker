@@ -53,15 +53,26 @@ export const CREATURE_OVERRIDES: Record<string, { b: string[]; how: string }> = 
   '$piece_trainingdummy': { b: [], how: 'Build a training dummy and break it' },
 };
 
-// Wiki pages for names that aren't a wiki title: summons the mod names itself, and summons the wiki covers under
-// the staff that makes them. Keyed by name token; the value is searched for on the wiki.
+// Wiki pages for creatures without a page of their own (young animals, summons, the Aspects of the Kall fight) and
+// names the mod makes up. Keyed by name token. Checked against the wiki's titles 2026-12-02.
+const KALL_PAGE = 'Kall Fimbulbringer';
 export const WIKI_PAGES: Record<string, string> = {
+  '$enemy_asksvin_hatchling': 'Asksvin',
+  '$enemy_boarpiggy': 'Boar',
+  '$enemy_loxcalf': 'Lox',
+  '$enemy_wolfcub': 'Wolf',
+  '$enemy_charred_melee_Fader': 'Charred Warrior',
+  '$enemy_aspect_eikthyr': KALL_PAGE,
+  '$enemy_aspect_gdking': KALL_PAGE,
+  '$enemy_aspect_bonemass': KALL_PAGE,
+  '$enemy_aspect_dragon': KALL_PAGE,
+  '$enemy_aspect_goblinking': KALL_PAGE,
+  '$enemy_aspect_seekerqueen': KALL_PAGE,
+  '$enemy_aspect_fader': KALL_PAGE,
   '$spiritcaller_bjorn': 'Spirit Caller',
   '$spiritcaller_boar': 'Spirit Caller',
   '$spiritcaller_moose': 'Spirit Caller',
   '$spiritcaller_wolf': 'Spirit Caller',
-  '$enemy_skeleton_summoned': 'Dead Raiser',
-  '$enemy_summonedtroll': 'Staff of the Wild',
 };
 
 // Biomes of creatures that spawn in locations and dungeons (Bog Witch's hut, Winding Tunnels, crypts, boss
