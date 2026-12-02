@@ -143,13 +143,14 @@ The manifest's `dependencies` pins a BepInExPack_Valheim version; bump it when a
 3. **Page** (`web/`, Svelte 5 and TypeScript built by Vite into `web/dist`, which the Package target zips): all presentation and derivation logic.
    - `src/lib/` holds the logic, with no DOM: progress, biomes, categories, crafting readiness, and the hand-maintained tables.
      `model.svelte.ts` and `view.svelte.ts` hold the reactive state (catalog and state from the game, the viewer's choices).
-   - `src/components/` are the Svelte components; `src/main.ts` mounts `App.svelte` and polls the API.
-   - The Svelte migration is under way: the list and detail panes are still HTML strings from `src/render/`, shown with `{@html}`,
-     with clicks handled by `render/clicks.ts`. Shared pieces (`Chip`, `Segmented`, `Card`) are components: use them rather than repeating their markup.
-   - The built page carries a Content-Security-Policy meta tag (`vite.config.ts`): scripts and styles only from the page itself.
+   - `src/components/` are the Svelte components (`list/` and `detail/` for the two main panes); `src/main.ts` mounts `App.svelte` and polls the API.
+     Shared pieces (`Chip`, `Button`, `Segmented`, `WikiLink`, `ProgressBar`, `CollapsibleGroup`, `Card`) keep the look consistent:
+     use them rather than repeating their markup. Clicks go through the actions in `view.svelte.ts`, which also save the viewer's choices.
+   - The built page carries a Content-Security-Policy meta tag (`vite.config.ts`): scripts and styles only from the page itself,
+     and no inline style attributes. Set dynamic styles with `style:` directives, never `style="..."`.
    - The module exports raw game data, and the page derives requirements, routes, categories, biomes and
      readiness. Prefer page-only changes.
-   - The state is replaced every second. Keep DOM writes to what changed (Svelte does this; `{@html}` skips an unchanged string):
+   - The state is replaced every second. Keep DOM writes to what changed (Svelte does this; don't use `{@html}`):
      re-rendering everything every second used to swallow clicks.
 
 ### Data flow

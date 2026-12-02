@@ -7,7 +7,7 @@ import { craftMats, lockInfo, readyOf } from '../src/lib/crafting';
 import { model } from '../src/lib/model.svelte';
 import { progressOf, reqTitle } from '../src/lib/progress';
 import type { Req } from '../src/lib/types';
-import { biomeReqs } from '../src/render/list';
+import { biomeReqs } from '../src/lib/lists';
 import NearbyStations from '../src/components/NearbyStations.svelte';
 import { renderHtml, setCatalog, setState } from './page';
 

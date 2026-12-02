@@ -32,6 +32,6 @@ export function addEntries<T>(table: Record<string, T>, entries: Record<string, 
 }
 
 // A component's HTML as the server renders it, without Svelte's hydration markers.
-export function renderHtml(component: Component | ComponentType<SvelteComponent>): string {
-  return render(component as Component).body.replace(/<!--.*?-->/g, '');
+export function renderHtml<P extends Record<string, unknown>>(component: Component<P> | ComponentType<SvelteComponent<P>>, props?: P): string {
+  return render(component as Component<P>, { props: props ?? ({} as P) }).body.replace(/<!--.*?-->/g, '');
 }
