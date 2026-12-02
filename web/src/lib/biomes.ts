@@ -38,6 +38,11 @@ export function reqBiomes(r: Req): string[] {
   return [];
 }
 
+export const BIOME_DESC: Record<string, string> = {
+  [MULTI_BIOME]: 'Progress you can make in more than one biome. The chips on each card show where.',
+  [ANY_BIOME]: 'Crafting, building, eating and stats you can progress anywhere.',
+};
+
 export function biomeGroupOf(bs: string[]): string { return bs.length === 1 ? bs[0] : bs.length ? MULTI_BIOME : ANY_BIOME; }
 
 // Natural, location and dungeon spawns and raids from game data, then overrides.

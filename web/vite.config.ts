@@ -2,8 +2,8 @@ import { svelte } from '@sveltejs/vite-plugin-svelte';
 import type { Plugin } from 'vite';
 import { defineConfig } from 'vitest/config';
 
-// Built pages only: the dev server injects inline styles. 'unsafe-inline' styles stay until the progress bars stop using style attributes.
-const CSP = "default-src 'self'; style-src 'self' 'unsafe-inline'; base-uri 'none'; form-action 'none'; object-src 'none'";
+// Built pages only: the dev server injects inline styles.
+const CSP = "default-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'";
 const csp = (): Plugin => ({
   name: 'csp',
   apply: 'build',

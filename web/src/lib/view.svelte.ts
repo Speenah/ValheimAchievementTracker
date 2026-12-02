@@ -35,3 +35,23 @@ export const view = $state({
   // eslint-disable-next-line svelte/prefer-svelte-reactivity -- cleared right after each render, so changes must not re-render
   flashKeys: new Set<string>(),
 });
+
+function toggle(set: Set<string>, k: string) { if (!set.delete(k)) set.add(k); }
+
+export function selectAch(id: string) { prefs.selected = id; save('sel', id); view.showDone = false; }
+export function selectBiome(g: string) { prefs.selBiome = g; save('selBiome', g); view.showDone = false; }
+export function openAch(id: string) { selectAch(id); prefs.listMode = 'ach'; save('listMode', 'ach'); }
+export function toggleExpanded(key: string) { toggle(view.expanded, key); }
+export function toggleCollapsed(key: string) { toggle(prefs.collapsed, key); save('collapsed', [...prefs.collapsed]); }
+
+export function togglePin(id: string) { toggle(prefs.pinned, id); save('pinned', [...prefs.pinned]); }
+export function toggleHidden(id: string) {
+  if (prefs.hidden.has(id)) prefs.hidden.delete(id);
+  else { prefs.hidden.add(id); if (prefs.pinned.delete(id)) save('pinned', [...prefs.pinned]); }
+  save('hidden', [...prefs.hidden]);
+}
+
+type Flag = 'hideUncraftable' | 'nestCat' | 'shopOpen';
+export function toggleFlag(k: Flag) { prefs[k] = !prefs[k]; save(k, prefs[k]); }
+export function setGroupBy(g: GroupBy) { prefs.groupBy = g; save('groupBy', g); }
+export function setGroupSort(s: typeof prefs.groupSort) { prefs.groupSort = s; save('groupSort', s); }

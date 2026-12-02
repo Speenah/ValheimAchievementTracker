@@ -1,7 +1,8 @@
 <script lang="ts">
   import { model } from '../lib/model.svelte';
   import { prefs, save, view, type Filter } from '../lib/view.svelte';
-  import { listHtml } from '../render/list';
+  import AchList from './list/AchList.svelte';
+  import BiomeList from './list/BiomeList.svelte';
   import Segmented from './Segmented.svelte';
 
   type ListMode = typeof prefs.listMode;
@@ -22,6 +23,7 @@
     <input type="search" placeholder={prefs.listMode === 'biome' ? 'Search requirements or achievements…' : 'Search achievements or items…'} autocomplete="off" bind:value={view.search}>
     <Segmented options={FILTERS} value={prefs.filter} onchange={setFilter} />
   </div>
-  <!-- eslint-disable-next-line svelte/no-at-html-tags -- renderers escape game text with esc(); goes away when the pane is a component -->
-  <ul class="ach-list">{#if model.state && model.idx}{@html listHtml()}{/if}</ul>
+  <ul class="ach-list" role="listbox" aria-label={prefs.listMode === 'biome' ? 'Biomes' : 'Achievements'}>
+    {#if model.state && model.idx}{#if prefs.listMode === 'biome'}<BiomeList />{:else}<AchList />{/if}{/if}
+  </ul>
 </aside>

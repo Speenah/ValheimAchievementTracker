@@ -3,7 +3,7 @@ import { expect, test } from 'vitest';
 import { BIOME_GROUPS } from '../src/lib/biomes';
 import { BIOMES } from '../src/lib/gameEnums';
 import { CREATURE_OVERRIDES, FISH_FALLBACK, LOCATION_SPAWNS, STAT_BIOMES } from '../src/lib/tables';
-import { BIOME_DESC } from '../src/render/detail';
+import { BIOME_DESC } from '../src/lib/biomes';
 
 const biomes = new Set(BIOMES.map(([, n]) => n));
 
