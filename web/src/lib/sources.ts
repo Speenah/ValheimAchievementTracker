@@ -4,7 +4,7 @@ import { creatureEvents } from './reqGroups';
 import { model, type Route } from './model.svelte';
 import type { Mat, Req } from './types';
 
-export type MakeRow =
+type MakeRow =
   | { kind: 'recipe'; station: string; level: number; amount: number; oneOf: boolean; mats: Mat[]; path: string }
   | { kind: 'cook'; station: string; secs: number; fuel: boolean; mats: Mat[]; path: string }
   | { kind: 'ferment'; station: string; produced: number; mats: Mat[]; path: string }

@@ -5,7 +5,7 @@ import { model } from './model.svelte';
 import { KIND_LABEL, reqTitle } from './progress';
 import type { State } from './types';
 
-export interface FeedEntry {
+interface FeedEntry {
   label: string;
   delta: number;
   ach?: string;
@@ -27,7 +27,7 @@ let prevValues: [boolean, number[]][] | null = null;
 let feedTick = 0;
 let nextId = 0;
 // The update that last progressed each requirement, by 'achievement:requirement' index.
-export const progressedAt = new SvelteMap<string, number>();
+const progressedAt = new SvelteMap<string, number>();
 
 // True when the requirement progressed in the latest update.
 export function justProgressed(key: string): boolean { return progressedAt.get(key) === feedTick; }

@@ -5,8 +5,8 @@ import { KIND_LABEL } from './progress';
 import { model, name, type ReqItem, type Route } from './model.svelte';
 import type { RecipeInfo, Req, StationInfo } from './types';
 
-export type Ready = 'now' | 'mats' | null;
-export interface Lock { missing: string[]; station?: string; level?: number }
+type Ready = 'now' | 'mats' | null;
+interface Lock { missing: string[]; station?: string; level?: number }
 export interface Station { name: string; level: number; rank?: number }
 
 // Material count the game sees: carried + in the chests it crafts from.
