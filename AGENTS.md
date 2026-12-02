@@ -210,4 +210,4 @@ The manifest's `dependencies` pins a BepInExPack_Valheim version; bump it when a
 - Svelte's Claude Code plugin (`svelte@svelte` from the sveltejs/ai-tools marketplace) is enabled in `.claude/settings.json`.
   It brings the `svelte` MCP server, the `svelte-code-writer` and `svelte-core-bestpractices` skills and the
   `svelte-file-editor` subagent; use them for `.svelte` and `.svelte.ts` files. The server needs svelte.dev reachable,
-  and behind a proxy (cloud sessions) Node needs `NODE_USE_ENV_PROXY=1` to use `HTTPS_PROXY`.
+  and the same settings set `NODE_USE_ENV_PROXY=1` so Node uses `HTTPS_PROXY` in cloud sessions (no effect without a proxy).
