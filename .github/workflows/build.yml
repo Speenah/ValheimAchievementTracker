@@ -13,6 +13,9 @@ on:
       is_release:
         type: boolean
         default: false
+      release_notes:
+        type: string
+        default: ''
 
 # Three jobs run side by side; a release (release.yml) waits for all three, so nothing ships with a failing check.
 jobs:
@@ -43,6 +46,13 @@ jobs:
           cache: npm
           cache-dependency-path: web/package-lock.json
 
+      - name: Write changelog
+        uses: actions/github-script@v9
+        env:
+          RELEASE_NOTES: ${{ inputs.release_notes }}
+        with:
+          script: await require('./.github/scripts/changelog.js').write({ github, context, core })
+
       - name: Package
         run: dotnet build Host -c Release -t:Package --nologo
 
@@ -54,7 +64,7 @@ jobs:
           Add-Type -AssemblyName System.IO.Compression.FileSystem
           $archive = [System.IO.Compression.ZipFile]::OpenRead($zip.FullName)
           try { $names = $archive.Entries.FullName } finally { $archive.Dispose() }
-          $expected = 'manifest.json', 'icon.png', 'README.md', 'plugins/AchievementTracker/AchievementTracker.dll',
+          $expected = 'manifest.json', 'icon.png', 'README.md', 'CHANGELOG.md', 'plugins/AchievementTracker/AchievementTracker.dll',
             'plugins/AchievementTracker/web/index.html', 'plugins/AchievementTracker/web/app.js', 'plugins/AchievementTracker/web/icon.png'
           $missing = $expected | Where-Object { $names -notcontains $_ }
           if ($missing) { throw "Missing from $($zip.Name): $($missing -join ', ')" }
