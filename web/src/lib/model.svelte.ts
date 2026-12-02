@@ -25,7 +25,18 @@ export interface Index {
   byId: Record<string, Ach>;
 }
 
-export const model: { catalog: Catalog; state: State; idx: Index } = { catalog: null!, state: null!, idx: null! };
+// Replaced whole on every update, never mutated, so the page re-renders without deep proxies over the catalog.
+class Model {
+  catalog = $state.raw<Catalog>(null!);
+  state = $state.raw<State>(null!);
+  idx = $state.raw<Index>(null!);
+  // Connection: null until the first answer.
+  live = $state.raw<boolean | null>(null);
+  // Why there is no state: the game isn't running, no world is loaded, or the module failed.
+  offline = $state.raw<string | null>('Connecting…');
+}
+
+export const model = new Model();
 
 export const name = (k: string | null | undefined): string => (k && model.catalog.names[k]) || humanize(k);
 

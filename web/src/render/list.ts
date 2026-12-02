@@ -3,9 +3,9 @@ import { BIOME_GROUPS, ANY_BIOME, MULTI_BIOME } from '../lib/biomes';
 import { readyOf } from '../lib/crafting';
 import { esc } from '../lib/format';
 import { met } from '../lib/gameEnums';
-import { model, type Ach, type ReqItem } from '../lib/model';
+import { model, type Ach, type ReqItem } from '../lib/model.svelte';
 import { progressOf, reqTitle, type Progress } from '../lib/progress';
-import { prefs, view } from '../lib/view';
+import { prefs, view } from '../lib/view.svelte';
 
 const READY_TIP = 'Requirements you have materials for (incl. nearby chests)';
 

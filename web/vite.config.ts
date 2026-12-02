@@ -1,3 +1,4 @@
+import { svelte } from '@sveltejs/vite-plugin-svelte';
 import type { Plugin } from 'vite';
 import { defineConfig } from 'vitest/config';
 
@@ -11,7 +12,7 @@ const csp = (): Plugin => ({
 
 // The game serves the built page on port 8787; `npm run dev` serves this source with hot reload and passes /api through to it.
 export default defineConfig({
-  plugins: [csp()],
+  plugins: [svelte(), csp()],
   server: { proxy: { '/api': 'http://localhost:8787' } },
   build: {
     modulePreload: false,

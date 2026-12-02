@@ -4,12 +4,12 @@ import { readFileSync } from 'node:fs';
 import { expect, test } from 'vitest';
 import { creatureInfo } from '../src/lib/biomes';
 import { craftMats, lockInfo, readyOf } from '../src/lib/crafting';
-import { model } from '../src/lib/model';
+import { model } from '../src/lib/model.svelte';
 import { progressOf, reqTitle } from '../src/lib/progress';
 import type { Req } from '../src/lib/types';
 import { biomeReqs } from '../src/render/list';
-import { stationsHtml } from '../src/render/side';
-import { setCatalog, setState } from './page';
+import NearbyStations from '../src/components/NearbyStations.svelte';
+import { renderHtml, setCatalog, setState } from './page';
 
 const rows: Record<string, unknown[]> = JSON.parse(readFileSync(new URL('../../Tests/fixtures/rows.json', import.meta.url), 'utf8'));
 const used = new Set<string>();
@@ -84,7 +84,7 @@ test('known rows: known, undiscovered, station level known', () => {
 
 test('slot rows: item prefab, status, display name', () => {
   page({ stations: [{ type: 'cook', name: 'Cooking station', prefab: 'piece_cookingstation', dist: 2, owner: true, ownerName: 'you', slots: [row('slot')] }] });
-  expect(stationsHtml()).toMatch(/<span class="slot s1">Serpent meat ready<\/span>/);
+  expect(renderHtml(NearbyStations)).toMatch(/<span class="slot s1">Serpent meat ready<\/span>/);
 });
 
 test('every row in rows.json is checked here', () => {

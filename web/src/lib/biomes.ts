@@ -1,7 +1,7 @@
 // Where a creature lives and where a requirement can be progressed. The rules are in AGENTS.md.
 import { BIOMES } from './gameEnums';
 import { humanize } from './format';
-import { model } from './model';
+import { model } from './model.svelte';
 import { canMake } from './crafting';
 import { CREATURE_OVERRIDES, EVENT_NAMES, FISH_FALLBACK, LOCATION_SPAWNS, STAT_BIOMES } from './tables';
 import type { Req } from './types';

@@ -19,7 +19,7 @@ dotnet build Host -c Release
 dotnet test Tests -c Release       # unit tests (xUnit, net48; off Windows under Mono)
 cd web; npm ci                     # once, and after package-lock.json changes (the Package target runs it too)
 npm test                           # page unit tests (web/tests/*.test.ts, Vitest)
-npm run check                      # page type check (tsc)
+npm run check                      # page type check (svelte-check, .ts and .svelte)
 npm run dev                        # page dev server with hot reload on http://localhost:5173/, /api passed to the game on 8787
 dotnet tool restore                # once: installs jb from .config/dotnet-tools.json
 dotnet jb inspectcode AchievementTracker.sln -o=<scratch>\inspect.sarif -e=WARNING --no-swea
@@ -42,7 +42,7 @@ Fakes are fine when they let a test exercise real mod logic.
 A test that only checks a fake returns what it was given is not worth writing.
 Game enum values still compile into a test as constants, so a test can compare them with numbers the page hard-codes.
 The page tests import the page's modules, set the catalog and state to small hand-made values (`web/tests/page.ts`),
-and call the page's functions.
+and call the page's functions. Component tests render with `svelte/server` (`renderHtml` in `web/tests/page.ts`) and check the HTML.
 
 Verify a change against the running game too:
 open `http://localhost:8787/` in a browser and inspect `/api/state`, `/api/catalog` and `/api/host`.
@@ -140,14 +140,17 @@ The manifest's `dependencies` pins a BepInExPack_Valheim version; bump it when a
      `Tests/fixtures/rows.json` has a sample of each row: the C# tests check the module writes it, and the page tests check the page reads it.
      `web/src/lib/types.ts` mirrors these records for the page: change both together.
      Don't bundle a JSON library: it would clash with the game's copy.
-3. **Page** (`web/`, TypeScript built by Vite into `web/dist`, which the Package target zips): all presentation and derivation logic.
+3. **Page** (`web/`, Svelte 5 and TypeScript built by Vite into `web/dist`, which the Package target zips): all presentation and derivation logic.
    - `src/lib/` holds the logic, with no DOM: progress, biomes, categories, crafting readiness, and the hand-maintained tables.
-     `src/render/` turns it into HTML, and `src/main.ts` polls the API and handles clicks.
+     `model.svelte.ts` and `view.svelte.ts` hold the reactive state (catalog and state from the game, the viewer's choices).
+   - `src/components/` are the Svelte components; `src/main.ts` mounts `App.svelte` and polls the API.
+   - The Svelte migration is under way: the list and detail panes are still HTML strings from `src/render/`, shown with `{@html}`,
+     with clicks handled by `render/clicks.ts`. Shared pieces (`Chip`, `Segmented`, `Card`) are components: use them rather than repeating their markup.
    - The built page carries a Content-Security-Policy meta tag (`vite.config.ts`): scripts and styles only from the page itself.
    - The module exports raw game data, and the page derives requirements, routes, categories, biomes and
      readiness. Prefer page-only changes.
-   - `setHtml` (main.ts) only writes to the DOM when the content changed. Keep that: re-rendering every second used
-     to swallow clicks.
+   - The state is replaced every second. Keep DOM writes to what changed (Svelte does this; `{@html}` skips an unchanged string):
+     re-rendering everything every second used to swallow clicks.
 
 ### Data flow
 
