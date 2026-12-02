@@ -202,18 +202,16 @@ namespace AchievementTracker
 
             if (path == "/api/host")
             {
-                var m = _module;
-                text = "{\"module\":" + (m != null ? "true" : "false") +
-                    ",\"name\":" + Http.JsonString(m?.Name ?? "") +
+                text = "{\"module\":true,\"name\":" + Http.JsonString(_module.Name) +
                     ",\"error\":" + Http.JsonString(_lastError) + "}";
             }
             else if (path.StartsWith("/api/"))
             {
                 var m = _module;
 #if DEBUG
-                text = DevRespond(path) ?? m?.Handle(path, query);
+                text = DevRespond(path) ?? m.Handle(path, query);
 #else
-                text = m?.Handle(path, query);
+                text = m.Handle(path, query);
 #endif
                 if (text == null)
                 {
