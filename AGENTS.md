@@ -19,7 +19,7 @@ dotnet build Host -c Release
 dotnet test Tests -c Release       # unit tests (xUnit, net48; off Windows under Mono)
 cd web; npm ci                     # once, and after package-lock.json changes (the Package target runs it too)
 npm test                           # page unit tests (web/tests/*.test.ts, Vitest)
-npm run check                      # page type check (tsc)
+npm run check                      # page type check (svelte-check) and lint (ESLint), .ts and .svelte
 npm run dev                        # page dev server with hot reload on http://localhost:5173/, /api passed to the game on 8787
 dotnet tool restore                # once: installs jb from .config/dotnet-tools.json
 dotnet jb inspectcode AchievementTracker.sln -o=<scratch>\inspect.sarif -e=WARNING --no-swea
@@ -34,7 +34,7 @@ The repo is kept at zero warnings; hints and suggestions are fine to leave.
 Suppress a false positive with a scoped `// ReSharper disable <Id>` comment that says why.
 The jb version is pinned at 2026.2.x because 2026.3 needs the .NET 10 SDK.
 inspectcode exits 0 even when it finds something, so a script has to check its SARIF output.
-The page is TypeScript; `npm run check` is its type check, and it has no other linter.
+The page is TypeScript; `npm run check` runs svelte-check and ESLint (typescript-eslint type-checked rules, eslint-plugin-svelte), both with zero warnings allowed.
 The unit tests run outside the game, and no game code can run there:
 the Valheim reference package holds reference assemblies only, so touching a game type fails to load.
 Logic worth testing takes plain inputs (records, strings, numbers), and a thin adapter in the module fills them from game objects.
@@ -42,7 +42,7 @@ Fakes are fine when they let a test exercise real mod logic.
 A test that only checks a fake returns what it was given is not worth writing.
 Game enum values still compile into a test as constants, so a test can compare them with numbers the page hard-codes.
 The page tests import the page's modules, set the catalog and state to small hand-made values (`web/tests/page.ts`),
-and call the page's functions.
+and call the page's functions. Component tests render with `svelte/server` (`renderHtml` in `web/tests/page.ts`) and check the HTML.
 
 Verify a change against the running game too:
 open `http://localhost:8787/` in a browser and inspect `/api/state`, `/api/catalog` and `/api/host`.
@@ -140,14 +140,18 @@ The manifest's `dependencies` pins a BepInExPack_Valheim version; bump it when a
      `Tests/fixtures/rows.json` has a sample of each row: the C# tests check the module writes it, and the page tests check the page reads it.
      `web/src/lib/types.ts` mirrors these records for the page: change both together.
      Don't bundle a JSON library: it would clash with the game's copy.
-3. **Page** (`web/`, TypeScript built by Vite into `web/dist`, which the Package target zips): all presentation and derivation logic.
+3. **Page** (`web/`, Svelte 5 and TypeScript built by Vite into `web/dist`, which the Package target zips): all presentation and derivation logic.
    - `src/lib/` holds the logic, with no DOM: progress, biomes, categories, crafting readiness, and the hand-maintained tables.
-     `src/render/` turns it into HTML, and `src/main.ts` polls the API and handles clicks.
-   - The built page carries a Content-Security-Policy meta tag (`vite.config.ts`): scripts and styles only from the page itself.
+     `model.svelte.ts` and `view.svelte.ts` hold the reactive state (catalog and state from the game, the viewer's choices).
+   - `src/components/` are the Svelte components (`list/` and `detail/` for the two main panes); `src/main.ts` mounts `App.svelte` and polls the API.
+     Shared pieces (`Chip`, `Button`, `Segmented`, `WikiLink`, `ProgressBar`, `CollapsibleGroup`, `Card`) keep the look consistent:
+     use them rather than repeating their markup. Clicks go through the actions in `view.svelte.ts`, which also save the viewer's choices.
+   - The built page carries a Content-Security-Policy meta tag (`vite.config.ts`): scripts and styles only from the page itself,
+     and no inline style attributes. Set dynamic styles with `style:` directives, never `style="..."`.
    - The module exports raw game data, and the page derives requirements, routes, categories, biomes and
      readiness. Prefer page-only changes.
-   - `setHtml` (main.ts) only writes to the DOM when the content changed. Keep that: re-rendering every second used
-     to swallow clicks.
+   - The state is replaced every second. Keep DOM writes to what changed (Svelte does this; don't use `{@html}`):
+     re-rendering everything every second used to swallow clicks.
 
 ### Data flow
 

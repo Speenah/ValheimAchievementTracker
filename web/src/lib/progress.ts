@@ -1,7 +1,7 @@
 // Achievement progress, names and categories.
 import { KILL_MODS, met } from './gameEnums';
 import { fmt, humanize } from './format';
-import { model, name, type Ach } from './model';
+import { model, name, type Ach } from './model.svelte';
 import type { AchievementInfo, Req, ReqKind } from './types';
 
 export const KIND_LABEL: Record<ReqKind, string> = {

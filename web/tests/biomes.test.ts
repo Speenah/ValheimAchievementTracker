@@ -2,9 +2,9 @@
 // The rules are in AGENTS.md under "Game rules the code depends on".
 import { describe, expect, test } from 'vitest';
 import { biomeGroupOf, creatureInfo, reqBiomes } from '../src/lib/biomes';
+import { cardChips } from '../src/lib/chips';
 import { CREATURE_OVERRIDES, FISH_FALLBACK, LOCATION_SPAWNS, STAT_BIOMES } from '../src/lib/tables';
 import type { CreatureRow, Req } from '../src/lib/types';
-import { reqCard } from '../src/render/detail';
 import { addEntries, setCatalog, setState } from './page';
 
 // Heightmap.Biome flags.
@@ -117,10 +117,7 @@ test('fish cards show the bait after the biome, likeliest first, ticking bait yo
   });
   // Fishing bait is both carried and in a chest: carrying wins.
   setState({ inv: { '$t_bait': 20 }, avail: { chestInv: { '$t_bait': 5, '$t_bait_cold': 10 } }, chestDist: { '$t_bait_cold': 12 } });
-  const chips = (r: Req) => {
-    const html = reqCard({ i: 0, diff: 'Any', biomes: [reqBiomes(r)] }, { r, i: 0, have: 0, ok: false });
-    return [...html.matchAll(/<span class="biome( [^"]*)?"[^>]*>([^<]*)</g)].map((m) => (m[1] || '') + ': ' + m[2]);
-  };
+  const chips = (r: Req) => cardChips(r, reqBiomes(r)).map((c) => (c.tone ? ' ' + c.tone : '') + ': ' + c.text);
   expect(chips(req('pickable', 'Fish1', '$t_fish1'))).toEqual(
     [': Swamp', ' bait: Stingy fishing bait', ' bait have: ✓ Fishing bait', ' bait chest: Cold fishing bait · in a nearby chest, 12 m']);
   expect(chips(req('pickable', 'Mushroom', '$t_mushroom'))).toEqual([]);

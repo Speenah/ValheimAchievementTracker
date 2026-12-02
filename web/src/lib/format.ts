@@ -1,4 +1,3 @@
-export const esc = (s: unknown): string => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 export const fmt = (n: number): string => n >= 10000 ? Math.round(n).toLocaleString() : Number.isInteger(n) ? String(n) : n.toFixed(n < 10 ? 1 : 0);
 
 export function humanize(k: string | null | undefined): string {

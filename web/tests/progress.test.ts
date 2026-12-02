@@ -3,12 +3,15 @@ import { describe, expect, test } from 'vitest';
 import { craftMats, lockInfo, readyOf } from '../src/lib/crafting';
 import { fmt, humanize } from '../src/lib/format';
 import { met } from '../src/lib/gameEnums';
-import { model } from '../src/lib/model';
+import { model } from '../src/lib/model.svelte';
 import { progressOf, reqTitle } from '../src/lib/progress';
-import { prefs } from '../src/lib/view';
+import { prefs } from '../src/lib/view.svelte';
 import type { Req } from '../src/lib/types';
-import { NOT_CRAFTABLE_OPEN, groupControls, reqCard, reqList } from '../src/render/detail';
-import { setCatalog, setState } from './page';
+import { NOT_CRAFTABLE_OPEN } from '../src/lib/reqGroups';
+import GroupControls from '../src/components/detail/GroupControls.svelte';
+import ReqCard from '../src/components/detail/ReqCard.svelte';
+import ReqList from '../src/components/detail/ReqList.svelte';
+import { renderHtml, setCatalog, setState } from './page';
 
 // RequirementOperator: AboveEquals, BelowEquals, Equals, NotEquals (GameEnumTests checks them against the game).
 const GE = 0, LE = 1, EQ = 2, NE = 3;
@@ -155,7 +158,7 @@ test('a best-ever stat shows the current run beside it until it is met', () => {
   const card = (best: number, now?: number) => {
     const a = withAch([survivor], [best]);
     setState({ ach: [[false, [best]]], current: now == null ? undefined : { ConsecutiveDaysSurvivedMax: now } });
-    return reqCard(a, { r: survivor, i: 0, have: best, ok: best >= 30 });
+    return renderHtml(ReqCard, { a, x: { r: survivor, i: 0, have: best, ok: best >= 30 } });
   };
   const html = card(29, 4);
   expect(html).toMatch(/29 \/ 30/);
@@ -171,7 +174,7 @@ describe('not craftable', () => {
   test('hiding not craftable items moves them into a section that starts closed', () => {
     uncraftable();
     prefs.hideUncraftable = true;
-    const list = () => reqList({ i: 0, diff: 'Any', biomes: [[]] }, [{ r: SWORD, i: 0, have: 0, ok: false }], 'todo');
+    const list = () => renderHtml(ReqList, { a: { i: 0, diff: 'Any', biomes: [[]] }, list: [{ r: SWORD, i: 0, have: 0, ok: false }], which: 'todo' });
     const closed = list();
     expect(closed).toMatch(/Not craftable<\/span><span class="ct">1</);
     expect(closed).toMatch(/Nothing craftable/);
@@ -182,11 +185,11 @@ describe('not craftable', () => {
 
   test('the toggle shows even when one item is left', () => {
     uncraftable();
-    expect(groupControls([{ r: SWORD }])).toMatch(/data-act="hideUncraftable"/);
+    expect(renderHtml(GroupControls, { list: [{ r: SWORD }] })).toMatch(/<button class="btn small( on)?" title="Move items[^>]*>Hide not craftable/);
   });
 
   test('before the game has counted materials, the toggle shows disabled', () => {
     withCraft({});
-    expect(groupControls([{ r: SWORD }])).toMatch(/<button class="btn small" disabled title="Equip/);
+    expect(renderHtml(GroupControls, { list: [{ r: SWORD }] })).toMatch(/<button class="btn small" disabled[^>]* title="Equip/);
   });
 });

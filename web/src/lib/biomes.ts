@@ -1,7 +1,7 @@
 // Where a creature lives and where a requirement can be progressed. The rules are in AGENTS.md.
 import { BIOMES } from './gameEnums';
 import { humanize } from './format';
-import { model } from './model';
+import { model } from './model.svelte';
 import { canMake } from './crafting';
 import { CREATURE_OVERRIDES, EVENT_NAMES, FISH_FALLBACK, LOCATION_SPAWNS, STAT_BIOMES } from './tables';
 import type { Req } from './types';
@@ -38,15 +38,20 @@ export function reqBiomes(r: Req): string[] {
   return [];
 }
 
+export const BIOME_DESC: Record<string, string> = {
+  [MULTI_BIOME]: 'Progress you can make in more than one biome. The chips on each card show where.',
+  [ANY_BIOME]: 'Crafting, building, eating and stats you can progress anywhere.',
+};
+
 export function biomeGroupOf(bs: string[]): string { return bs.length === 1 ? bs[0] : bs.length ? MULTI_BIOME : ANY_BIOME; }
 
 // Natural, location and dungeon spawns and raids from game data, then overrides.
 export function creatureInfo(tok: string): CreatureInfo {
-  let nat = 0, raid = 0, boss = false;
+  let nat = 0, boss = false;
   const raids = new Set<string>(), prefabs: string[] = [];
   for (const [pf, v] of Object.entries(model.catalog.creatures || {})) {
     if (v[0] !== tok) continue;
-    prefabs.push(pf); nat |= v[2]; raid |= v[3]; boss ||= v[4];
+    prefabs.push(pf); nat |= v[2]; boss ||= v[4];
     for (const r of v[5]) raids.add(r);
   }
   const o = CREATURE_OVERRIDES[tok];
