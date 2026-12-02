@@ -9,6 +9,7 @@ No game install is needed: the build compiles against NuGet reference packages.
 dotnet build Host -c Release -t:Package   # -> dist/AchievementTracker-<version>.zip
 dotnet test Tests -c Release              # C# unit tests (needs Mono off Windows)
 cd web && npm ci && npm test               # page unit tests
+npm run check                             # type check, ESLint and Knip (unused exports, files, dependencies)
 ```
 
 ## Layout
