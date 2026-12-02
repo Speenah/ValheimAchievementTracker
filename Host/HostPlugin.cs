@@ -184,7 +184,7 @@ namespace AchievementTracker
         {
             var reason = code switch
             {
-                200 => "OK", 400 => "Bad Request", 403 => "Forbidden", 404 => "Not Found", 503 => "Service Unavailable", _ => "Error"
+                200 => "OK", 400 => "Bad Request", 403 => "Forbidden", 404 => "Not Found", _ => "Error"
             };
             if (!type.Contains("charset") && (type.StartsWith("text") || type == "application/json")) type += "; charset=utf-8";
             var h = Encoding.ASCII.GetBytes(
