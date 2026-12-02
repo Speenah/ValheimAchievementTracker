@@ -1,5 +1,5 @@
 // Sets the page's catalog and state to small hand-made values, filling in empty defaults, as poll() would after a fetch.
-import type { Component } from 'svelte';
+import type { Component, ComponentType, SvelteComponent } from 'svelte';
 import { render } from 'svelte/server';
 import { onTestFinished } from 'vitest';
 import { loadCatalog } from '../src/lib/catalogIndex';
@@ -32,6 +32,6 @@ export function addEntries<T>(table: Record<string, T>, entries: Record<string, 
 }
 
 // A component's HTML as the server renders it, without Svelte's hydration markers.
-export function renderHtml<P extends Record<string, unknown>>(component: Component<P>, props?: P): string {
-  return render(component, { props: props ?? ({} as P) }).body.replace(/<!--.*?-->/g, '');
+export function renderHtml(component: Component | ComponentType<SvelteComponent>): string {
+  return render(component as Component).body.replace(/<!--.*?-->/g, '');
 }
