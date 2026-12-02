@@ -10,9 +10,9 @@ export const BIOME_RANK: Record<string, number> = Object.fromEntries(BIOMES.map(
 export const MULTI_BIOME = 'Multiple biomes', ANY_BIOME = 'Anywhere';
 export const BIOME_GROUPS = [...BIOMES.map(([, n]) => n), MULTI_BIOME, ANY_BIOME];
 
-export const flagNames = (f: number): string[] => BIOMES.filter(([b]) => f & b).map(([, n]) => n);
+const flagNames = (f: number): string[] => BIOMES.filter(([b]) => f & b).map(([, n]) => n);
 
-export interface CreatureInfo {
+interface CreatureInfo {
   biomes: string[];
   raids: string[];
   boss: boolean;
@@ -63,4 +63,4 @@ export function creatureInfo(tok: string): CreatureInfo {
   return { biomes, raids: evs.map(eventName), boss, how: o?.how || '', known: !!(biomes.length || o), prefabs };
 }
 
-export function eventName(id: string): string { return EVENT_NAMES[id] || humanize(id) + ' raid'; }
+function eventName(id: string): string { return EVENT_NAMES[id] || humanize(id) + ' raid'; }

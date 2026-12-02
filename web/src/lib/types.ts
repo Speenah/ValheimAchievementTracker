@@ -4,15 +4,15 @@ export type ReqKind = 'stat' | 'world' | 'worldkey' | 'command' | 'kill' | 'pick
 export type Req = [kind: ReqKind, key: string, need: number, op: number, mod: number, item: string | null];
 export type Mat = [token: string, amount: number, upgradeOnly: number];
 export type CreatureRow = [token: string, prefab: string, naturalBiomes: number, raidBiomes: number, boss: boolean, raids: string[]];
-export type CookRow = [output: string, station: string, input: string, seconds: string, fuel: string, prefab: string];
-export type FermentRow = [output: string, station: string, input: string, produced: string, prefab: string];
-export type SmeltRow = [output: string, station: string, input: string, prefab: string];
-export type AchState = [unlocked: boolean, values: number[], raw: Record<number, number> | null];
-export type SlotRow = [itemPrefab: string, status: number, displayName: string];
-export type AvailItem = [canCraftNow: boolean, materials: boolean, known: boolean, undiscovered: string[], stationLevelKnown: number];
-export type AvailPiece = [canBuildNow: boolean, stationInRange: boolean, materials: boolean, known: boolean, undiscovered: string[]];
-export type KnownItem = [known: boolean, undiscovered: string[], stationLevelKnown: number];
-export type KnownPiece = [known: boolean, undiscovered: string[]];
+type CookRow = [output: string, station: string, input: string, seconds: string, fuel: string, prefab: string];
+type FermentRow = [output: string, station: string, input: string, produced: string, prefab: string];
+type SmeltRow = [output: string, station: string, input: string, prefab: string];
+type AchState = [unlocked: boolean, values: number[], raw: Record<number, number> | null];
+type SlotRow = [itemPrefab: string, status: number, displayName: string];
+type AvailItem = [canCraftNow: boolean, materials: boolean, known: boolean, undiscovered: string[], stationLevelKnown: number];
+type AvailPiece = [canBuildNow: boolean, stationInRange: boolean, materials: boolean, known: boolean, undiscovered: string[]];
+type KnownItem = [known: boolean, undiscovered: string[], stationLevelKnown: number];
+type KnownPiece = [known: boolean, undiscovered: string[]];
 
 export interface AchievementInfo {
   id: string;
@@ -95,7 +95,7 @@ export interface StationInfo {
   slots?: SlotRow[];
 }
 
-export interface AvailabilityInfo {
+interface AvailabilityInfo {
   time: string;
   station: string;
   stationTok: string;
