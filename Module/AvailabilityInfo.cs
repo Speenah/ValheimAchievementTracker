@@ -8,7 +8,6 @@ namespace AchievementTracker
     internal sealed record AvailabilityInfo(
         string Time,
         string Station,
-        string StationTok,
         int Level,
         string Tool,
         Dictionary<string, object[]> Items,  // item token -> row

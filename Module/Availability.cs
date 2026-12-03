@@ -15,7 +15,6 @@ namespace AchievementTracker
         private const float AvailEvery = 2f;
         private float _nextAvail;
         private AvailabilityInfo _avail;
-        private double _availMs;
         private const int VerifyPerCycle = 4;
         private int _verifyCursor, _verified, _mismatches;
         private string _lastMismatch;
@@ -176,7 +175,6 @@ namespace AchievementTracker
             _avail = new AvailabilityInfo(
                 Time: DateTime.Now.ToString("HH:mm:ss", CultureInfo.InvariantCulture),
                 Station: station != null ? Loc(station.m_name) : null,
-                StationTok: station != null ? station.m_name : null,
                 Level: station != null ? station.GetLevel() : 0,
                 Tool: building ? Loc(tool.m_shared.m_name) : null,
                 Items: items,
@@ -185,7 +183,6 @@ namespace AchievementTracker
                 ChestInv: chestCounts,
                 Verify: new VerifyInfo(Checked: _verified, Mismatches: _mismatches, Last: _lastMismatch),
                 Ms: (float)sw.Elapsed.TotalMilliseconds);
-            _availMs = sw.Elapsed.TotalMilliseconds;
         }
 
         private KnownRecipes _known;

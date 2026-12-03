@@ -7,7 +7,7 @@ import { model } from '../src/lib/model.svelte';
 import type { Catalog, State } from '../src/lib/types';
 
 const emptyCatalog = (): Catalog => ({
-  v: 1, built: '', achievements: [], modded: {}, recipes: {}, itemInfo: {}, cook: [], ferment: [], smelt: [], drops: {},
+  v: 1, achievements: [], modded: {}, recipes: {}, itemInfo: {}, cook: [], ferment: [], smelt: [], drops: {},
   pickables: {}, creatures: {}, fishBiomes: {}, fishBaits: {}, treeBiomes: {}, pieces: {}, names: {},
 });
 

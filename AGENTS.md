@@ -164,7 +164,7 @@ The manifest's `dependencies` pins a BepInExPack_Valheim version; bump it when a
   - It carries a version number, and the page refetches when the version changes.
   - The version is seeded per module load, so a reloaded module forces a refetch.
 - **`/api/state`**: rebuilt every `RefreshSeconds` (default 1 s). It holds per-achievement values, `current`
-  (the running count behind a best-ever stat, like days survived since the last death), inventory, nearby stations, `avail` (craftability), `known` (recipe unlocks) and `perf`.
+  (the running count behind a best-ever stat, like days survived since the last death), inventory, nearby stations, `avail` (craftability) and `known` (recipe unlocks).
   - The module idles if no `/api/state` request has arrived in 5 s, so it costs nothing with no page open.
 - **`Module/Availability.cs`**: computes craft and build readiness every 2 s.
   - Unlock status (`known`) is refreshed every cycle.
