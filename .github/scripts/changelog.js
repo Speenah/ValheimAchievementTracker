@@ -26,9 +26,40 @@ async function releaseNotes({ github, context, core }) {
   core.setOutput('notes', notes);
 }
 
+const DEV_SECTIONS = ['repo and ci', 'other changes', 'new contributors'];
+
+function headingLevel(line) {
+  return line.match(/^(#{1,6}) /)?.[1].length ?? 0;
+}
+
+function withoutDevSections(lines) {
+  const kept = [];
+  let skipLevel = 0;
+  for (const line of lines) {
+    const level = headingLevel(line);
+    if (level && skipLevel && level <= skipLevel) skipLevel = 0;
+    if (level && DEV_SECTIONS.includes(line.slice(level + 1).trim().toLowerCase())) skipLevel = level;
+    if (skipLevel || line.startsWith('**Full Changelog**') || line.startsWith('<!--')) continue;
+    kept.push(line);
+  }
+  return kept;
+}
+
+function withoutEmptyHeadings(lines) {
+  const kept = [];
+  for (const line of [...lines].reverse()) {
+    const level = headingLevel(line);
+    const next = kept.find(l => l.trim());
+    if (level && (!next || (headingLevel(next) && headingLevel(next) <= level))) continue;
+    kept.unshift(line);
+  }
+  return kept;
+}
+
 function section(tag, notes) {
-  const body = notes.trim().replace(/^#{1,5} /gm, heading => `#${heading}`);
-  return `## ${tag.replace(/^v/, '')}\n\n${body}\n`;
+  const lines = withoutEmptyHeadings(withoutDevSections(notes.split('\n')));
+  const body = lines.join('\n').replace(/\n{3,}/g, '\n\n').trim().replace(/^#{1,5} /gm, heading => `#${heading}`);
+  return body ? `## ${tag.replace(/^v/, '')}\n\n${body}\n` : null;
 }
 
 async function write({ github, context, core }) {
@@ -41,7 +72,7 @@ async function write({ github, context, core }) {
     .sort((a, b) => compareTags(b.tag_name, a.tag_name));
   const sections = earlier.map(r => section(r.tag_name, r.body ?? ''));
   if (tag) sections.unshift(section(tag, notes));
-  const markdown = `# Changelog\n\n${sections.join('\n')}`;
+  const markdown = `# Changelog\n\n${sections.filter(Boolean).join('\n')}`;
   const dist = path.join(process.env.GITHUB_WORKSPACE ?? '.', 'dist');
   fs.mkdirSync(dist, { recursive: true });
   fs.writeFileSync(path.join(dist, 'CHANGELOG.md'), markdown);
