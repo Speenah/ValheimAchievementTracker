@@ -41,10 +41,12 @@ test('the banner shows only when achievements cannot progress, with the first re
     return text(renderHtml(Banner));
   };
   expect(banner({ canGet: true })).toBe('');
-  expect(banner({ usedCheats: true, cheatedItem: true })).toContain('(this character has used cheats).');
-  expect(banner({ cheatedItem: true, modded: true })).toContain('(a cheat-flagged item is in your inventory).');
-  expect(banner({ modded: true })).toContain("KeepAchievementsWithMods)");
-  expect(banner({})).toBe('The game says achievements cannot progress right now. Only raw stats are being recorded.');
+  expect(banner({ usedCheats: true, cheatedItem: true })).toBe('Achievements blocked (cheats used). How to fix');
+  expect(banner({ cheatedItem: true, modded: true })).toBe('Achievements blocked (cheated item in inventory). How to fix');
+  expect(banner({ modded: true })).toBe('Achievements blocked (modded game). How to fix');
+  expect(banner({})).toBe('Achievements blocked. How to fix');
+  setState({ cheat: { canGet: false, usedCheats: false, cheatedItem: false, modded: true } });
+  expect(renderHtml(Banner)).toContain('href="https://github.com/Speenah/ValheimAchievementTracker/wiki/Achievements-blocked"');
 });
 
 test('the banner hides while there is no world', () => {
