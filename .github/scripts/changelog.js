@@ -40,7 +40,7 @@ function withoutDevSections(lines) {
     if (level && skipLevel && level <= skipLevel) skipLevel = 0;
     if (level && DEV_SECTIONS.includes(line.slice(level + 1).trim().toLowerCase())) skipLevel = level;
     if (skipLevel || line.startsWith('**Full Changelog**') || line.startsWith('<!--')) continue;
-    kept.push(line);
+    kept.push(line.replace(/ by @\S+ in https:\/\/github\.com\/\S+\/pull\/\d+$/, ''));
   }
   return kept;
 }
@@ -57,7 +57,7 @@ function withoutEmptyHeadings(lines) {
 }
 
 function section(tag, notes) {
-  const lines = withoutEmptyHeadings(withoutDevSections(notes.split('\n')));
+  const lines = withoutEmptyHeadings(withoutDevSections(notes.split(/\r?\n/)));
   const body = lines.join('\n').replace(/\n{3,}/g, '\n\n').trim().replace(/^#{1,5} /gm, heading => `#${heading}`);
   return body ? `## ${tag.replace(/^v/, '')}\n\n${body}\n` : null;
 }
