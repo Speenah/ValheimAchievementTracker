@@ -25,4 +25,11 @@
     <!-- Host compiles in the module's sources, so this covers both. Referencing Module.csproj too would define every module type twice. -->
     <ProjectReference Include="..\Host\Host.csproj" />
   </ItemGroup>
+  <!-- Unity 6's reference assemblies are built against netstandard 2.1, so MSBuild suggests a binding redirect to it.
+       .NET Framework has no netstandard 2.1, and with that redirect the test process can't load netstandard at all. -->
+  <Target Name="DropNetStandardBindingRedirect" BeforeTargets="GenerateBindingRedirects">
+    <ItemGroup>
+      <SuggestedBindingRedirects Remove="@(SuggestedBindingRedirects)" Condition="$([System.String]::Copy('%(Identity)').StartsWith('netstandard,'))" />
+    </ItemGroup>
+  </Target>
 </Project>
