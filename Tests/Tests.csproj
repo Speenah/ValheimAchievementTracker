@@ -4,16 +4,18 @@
     <RootNamespace>AchievementTracker.Tests</RootNamespace>
     <IsPackable>false</IsPackable>
     <IsTestProject>true</IsTestProject>
+    <!-- xUnit v3 test projects are self-running executables. -->
+    <OutputType>Exe</OutputType>
     <VSTestTargets Condition="'$(OS)' != 'Windows_NT'">$(MSBuildThisFileDirectory)MonoTest.targets</VSTestTargets>
   </PropertyGroup>
   <!-- Tests run outside the game, so no game code can execute: the Valheim package holds reference assemblies only.
        Code under test takes plain inputs (records, strings), filled in game by a thin adapter. -->
   <ItemGroup>
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.12.0" />
-    <PackageReference Include="xunit" Version="2.9.3" />
-    <PackageReference Include="xunit.runner.visualstudio" Version="2.8.2" PrivateAssets="all" />
+    <PackageReference Include="xunit.v3.mtp-off" Version="4.0.4" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="4.0.2" PrivateAssets="all" />
     <!-- Off Windows, dotnet test runs the tests with this runner under Mono (MonoTest.targets). -->
-    <PackageReference Include="xunit.runner.console" Version="2.9.3" PrivateAssets="all" />
+    <PackageReference Include="xunit.v3.runner.console" Version="4.0.4" PrivateAssets="all" />
     <!-- A real copy for the tests; the module uses the game's at run time. -->
     <PackageReference Include="Newtonsoft.Json" Version="13.0.2" />
     <!-- Compile-only, for game enum constants (they compile into the test as plain numbers). -->
@@ -23,4 +25,11 @@
     <!-- Host compiles in the module's sources, so this covers both. Referencing Module.csproj too would define every module type twice. -->
     <ProjectReference Include="..\Host\Host.csproj" />
   </ItemGroup>
+  <!-- Unity 6's reference assemblies are built against netstandard 2.1, so MSBuild suggests a binding redirect to it.
+       .NET Framework has no netstandard 2.1, and with that redirect the test process can't load netstandard at all. -->
+  <Target Name="DropNetStandardBindingRedirect" BeforeTargets="GenerateBindingRedirects">
+    <ItemGroup>
+      <SuggestedBindingRedirects Remove="@(SuggestedBindingRedirects)" Condition="$([System.String]::Copy('%(Identity)').StartsWith('netstandard,'))" />
+    </ItemGroup>
+  </Target>
 </Project>
