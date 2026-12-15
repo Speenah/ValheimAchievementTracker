@@ -1,5 +1,3 @@
-# A new Digitalroot.Valheim.Common.References release means a new game version.
-# Dependabot opens a PR for it, and the Build workflow shows whether the mod still compiles.
 version: 2
 registries:
   bepinex:
@@ -63,7 +61,7 @@ updates:
   - package-ecosystem: github-actions
     directory: /
     schedule:
-      interval: daily
+      interval: monthly
     groups:
       actions:
         patterns:
