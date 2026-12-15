@@ -11,9 +11,60 @@ updates:
     registries: "*"
     schedule:
       interval: daily
-    allow:
-      - dependency-name: Digitalroot.Valheim.Common.References
+    ignore:
+      - dependency-name: Newtonsoft.Json
+      - dependency-name: BepInEx.BaseLib
+      - dependency-name: UnityEngine.Modules
+      - dependency-name: Mono.Cecil
+    groups:
+      tests:
+        patterns:
+          - xunit*
+          - Microsoft.NET.Test.Sdk
+      build:
+        patterns:
+          - MinVer
+          - Microsoft.NETFramework.ReferenceAssemblies
+      tools:
+        patterns:
+          - jetbrains.resharper.globaltools
+          - tcli
+  - package-ecosystem: npm
+    directory: /web
+    schedule:
+      interval: daily
+    ignore:
+      - dependency-name: typescript
+        update-types:
+          - version-update:semver-major
+    groups:
+      svelte:
+        patterns:
+          - svelte
+          - svelte-check
+          - "@sveltejs/*"
+          - eslint-plugin-svelte
+          - "@testing-library/svelte"
+          - vite
+          - vitest
+          - typescript
+      lint:
+        patterns:
+          - eslint
+          - "@eslint/*"
+          - typescript-eslint
+          - globals
+          - knip
+      test-env:
+        patterns:
+          - jsdom
+          - "@testing-library/*"
+          - "@types/node"
   - package-ecosystem: github-actions
     directory: /
     schedule:
-      interval: monthly
+      interval: daily
+    groups:
+      actions:
+        patterns:
+          - "*"
