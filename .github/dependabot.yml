@@ -9,6 +9,7 @@ updates:
     registries: "*"
     schedule:
       interval: daily
+    # These ship with the game, so their versions must match the game's.
     ignore:
       - dependency-name: Newtonsoft.Json
       - dependency-name: BepInEx.BaseLib
