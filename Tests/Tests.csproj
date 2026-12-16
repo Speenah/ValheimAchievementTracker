@@ -11,7 +11,7 @@
   <!-- Tests run outside the game, so no game code can execute: the Valheim package holds reference assemblies only.
        Code under test takes plain inputs (records, strings), filled in game by a thin adapter. -->
   <ItemGroup>
-    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.12.0" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.13.0" />
     <PackageReference Include="xunit.v3.mtp-off" Version="4.0.4" />
     <PackageReference Include="xunit.runner.visualstudio" Version="4.0.2" PrivateAssets="all" />
     <!-- Off Windows, dotnet test runs the tests with this runner under Mono (MonoTest.targets). -->
