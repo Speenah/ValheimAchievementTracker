@@ -25,7 +25,7 @@
 </script>
 
 {#if x.route === 'cook'}
-  {@const st = readyOfX(x)}
+  {const st = $derived(readyOfX(x))}
   {#if st === 'now' && cook}
     <span class="ready now">✓ Can load here</span>{#if near && !near.owner}<span class="ready locked">owned by {near.ownerName || 'another player'}, will not count for you</span>{/if}
   {:else if st && cook}

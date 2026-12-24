@@ -26,18 +26,18 @@
     <div class="muted">Not in any build menu right now.</div>
   {/each}
 {:else if kind === 'pickup'}
-  {@const by = model.catalog.drops[tok]}
+  {const by = $derived(model.catalog.drops[tok])}
   {#if by?.length}<div class="src-row"><span class="muted">Dropped by</span>{#each by as c (c)}<span class="mat"><WikiLink tok={c} /></span>{/each}</div>{/if}
   <MakeRows {tok} {path} />
   {#if model.state.inv[tok]}<div class="src-row muted">You are carrying {model.state.inv[tok]}.</div>{/if}
 {:else if kind === 'pickable'}
-  {@const at = model.catalog.pickables[key]}
+  {const at = $derived(model.catalog.pickables[key])}
   {#if at?.length}<div class="src-row"><span class="muted">Harvest from</span>{#each at as c (c)}<span class="mat"><WikiLink tok={c} /></span>{/each}</div>{/if}
 {:else if kind === 'other'}
-  {@const o = model.idx.byId[key]}
+  {const o = $derived(model.idx.byId[key])}
   {#if o}<div class="src-row"><Button onclick={() => openAch(o.id)}>Open {o.name} →</Button></div>{/if}
 {:else if kind === 'kill'}
-  {@const c = creatureEvents(key)}
+  {const c = $derived(creatureEvents(key))}
   {#if c.how}<div class="src-row muted">{c.how}</div>{/if}
   {#if c.events.length}<div class="src-row muted">{c.only ? 'Only from: ' : 'Also from: '}{c.events.join(', ')}</div>{/if}
 {:else if kind === 'worldkey'}
